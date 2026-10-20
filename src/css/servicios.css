@@ -1,0 +1,134 @@
+/* ============================================================
+   REEMPLAZA en servicios.css el bloque de ".banda .bloque" y
+   "a.servicio" (todo lo que me pasaste) por este bloque completo.
+   ============================================================ */
+
+.banda .bloque { padding: 88px 5%; }
+
+/* ---------- TARJETAS DE SERVICIO ---------- */
+a.servicio {
+  position: relative;
+  overflow: hidden;              /* la foto respeta las esquinas redondeadas */
+  color: inherit;
+  text-decoration: none;
+  border: 1px solid var(--border-light);
+  border-top: 4px solid var(--primary);
+  border-radius: 24px;
+  padding: 32px 28px;
+  box-shadow: 0 16px 36px -22px rgba(11, 27, 43, 0.3);
+}
+a.servicio:nth-child(4n+2) { border-top-color: var(--accent-warm); }
+a.servicio:nth-child(4n+3) { border-top-color: var(--accent); }
+a.servicio:nth-child(4n+4) { border-top-color: #16a34a; }
+a.servicio:hover { transform: translateY(-6px); box-shadow: 0 28px 48px -20px rgba(11, 27, 43, 0.35); }
+a.servicio h3 { font-size: 19px; margin-bottom: 10px; }
+
+/* Foto de la tarjeta */
+.servicio__img {
+  margin: -32px -28px 0;         /* llega hasta los bordes de la tarjeta */
+  height: 170px;
+  overflow: hidden;
+}
+.servicio__img img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;       /* si se corta una cara: center top */
+  display: block;
+  transition: transform 0.5s ease;
+}
+a.servicio:hover .servicio__img img { transform: scale(1.06); }
+
+/* Icono montado sobre la foto */
+.servicio .icono {
+  position: relative;
+  z-index: 1;
+  width: 56px;
+  height: 56px;
+  padding: 0;
+  border-radius: 16px;
+  margin-top: -28px;
+  margin-bottom: 18px;
+  border: 4px solid #ffffff;
+}
+.servicio .icono svg { width: 28px; height: 28px; }
+a.servicio:nth-child(4n+1) .icono { background: var(--primary-light); color: var(--primary); }
+a.servicio:nth-child(4n+2) .icono { background: var(--accent-warm-light); color: var(--accent-warm); }
+a.servicio:nth-child(4n+3) .icono { background: #cffafe; color: #0e7490; }
+a.servicio:nth-child(4n+4) .icono { background: var(--success-bg); color: var(--success-text); }
+
+/* Datos: duración e inversión */
+.servicio__datos span svg {
+  width: 16px;
+  height: 16px;
+  margin-right: 6px;
+  vertical-align: -3px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.servicio__datos { padding-bottom: 8px; margin-bottom: 0; }
+.servicio__datos div:last-child { margin-bottom: 0; }
+
+/* Flecha (ahora blanca, sobre la foto) */
+.servicio__flecha {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  z-index: 2;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: #ffffff;
+  color: var(--primary);
+  box-shadow: 0 6px 16px -6px rgba(11, 27, 43, 0.35);
+  transition: background 0.3s ease, color 0.3s ease, transform 0.3s ease;
+}
+.servicio__flecha svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+a.servicio:hover .servicio__flecha { background: var(--primary); color: #ffffff; transform: translateX(3px); }
+
+/* ---------- HERO CON FOTO A LA DERECHA ---------- */
+.cabecera__foto { display: none; }   /* oculta en celular */
+
+@media (min-width: 901px) {
+  .cabecera {
+    display: grid;
+    grid-template-columns: 1.1fr 0.9fr;
+    grid-template-areas:
+      "texto foto"
+      "insignias foto";
+    align-items: center;
+    column-gap: 48px;
+    row-gap: 20px;
+    text-align: left;
+  }
+  .cabecera__texto     { grid-area: texto; }
+  .cabecera__insignias { grid-area: insignias; justify-content: flex-start; align-self: start; }
+  .cabecera__foto      { grid-area: foto; display: block; }
+
+  .cabecera__foto img {
+    width: 100%;
+    height: 380px;
+    object-fit: cover;
+    display: block;
+    border-radius: 28px;
+    box-shadow: 0 28px 48px -20px rgba(11, 27, 43, 0.35);
+  }
+}
+
+/* ---------- RESPONSIVE ---------- */
+@media (max-width: 900px) {
+  .banda .bloque { padding: 56px 5%; }
+}

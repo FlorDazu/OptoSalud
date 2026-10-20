@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>OptoSaluD+ - Servicios Médicos</title>
+
+  <link rel="icon" type="image/png" href="../assets/LogoOptoSalud.png">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/servicios.css">
+</head>
+<body>
+
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+    <symbol id="i-check" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="9"/>
+      <path d="m8 12 3 3 5-6"/>
+    </symbol>
+    <symbol id="i-eye" viewBox="0 0 24 24">
+      <path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12Z"/>
+      <circle cx="12" cy="12" r="3"/>
+    </symbol>
+    <symbol id="i-clipboard" viewBox="0 0 24 24">
+      <rect x="5" y="4" width="14" height="17" rx="2"/>
+      <path d="M9 4h6v3H9zM9 12h6M9 16h4"/>
+    </symbol>
+    <symbol id="i-lens" viewBox="0 0 24 24">
+      <path d="M3 13h18M5 13a7 7 0 0 1 14 0M7 13c.8 2.5 2.5 4 5 4s4.2-1.5 5-4"/>
+    </symbol>
+    <symbol id="i-target" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="9"/>
+      <circle cx="12" cy="12" r="5"/>
+      <circle cx="12" cy="12" r="1.2" fill="currentColor"/>
+    </symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="9"/>
+      <path d="M12 7v5l3 2"/>
+    </symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24">
+      <path d="M5 12h14M13 6l6 6-6 6"/>
+    </symbol>
+  </svg>
+
+  <div class="topbar">
+    <div class="topbar__izq">
+      <span>Lunes a Sábado: 8:30 AM - 7:30 PM</span>
+    </div>
+    <div class="topbar__der">
+      <span>Central: 938 835 536</span>
+    </div>
+  </div>
+
+  <header class="nav">
+    <a href="../../index.html" class="nav__logo">
+      <img src="../assets/LogoOptoSalud.png" alt="OptoSaluD+ Logo">
+    </a>
+
+    <ul class="nav__menu" id="nav-menu">
+      <li><a href="../../index.html">Inicio</a></li>
+
+      <li class="nav__dropdown" id="nav-dropdown">
+        <a href="#" class="nav__dropdown-toggle activo" id="dropdown-toggle">
+          Productos y Servicios <span class="flecha">&#9662;</span>
+        </a>
+        <ul class="dropdown__menu">
+          <li>
+            <a href="./servicios.html">
+              <strong>Servicios Médicos</strong>
+              <small>Exámenes de vista, refracción y cotizador</small>
+            </a>
+          </li>
+          <li>
+            <a href="./productos.html">
+              <strong>Catálogo de Productos</strong>
+              <small>Monturas, lunas, ofertas y delivery</small>
+            </a>
+          </li>
+        </ul>
+      </li>
+
+      <li><a href="./nosotros.html">Nosotros</a></li>
+      <li><a href="./resenas.html">Reseñas</a></li>
+      <li><a href="./contacto.html">Contacto</a></li>
+    </ul>
+
+    <div class="nav__acciones">
+      <a href="../../admin.html" class="nav__admin">Portal Admin</a>
+      <a href="./contacto.html#cita" class="btn-cita">Reservar Cita</a>
+    </div>
+
+    <button class="nav__toggle" id="nav-toggle" aria-label="Abrir menú de navegación">
+      <span class="bar"></span>
+      <span class="bar"></span>
+      <span class="bar"></span>
+    </button>
+  </header>
+
+  <main>
+
+    <div class="banda banda--hero">
+      <section class="cabecera">
+        <div class="cabecera__texto">
+          <span class="etiqueta">Atención clínica de precisión</span>
+          <h1>Nuestros <span class="azul">servicios</span> de optometría</h1>
+          <p>
+            Protocolos exhaustivos ejecutados por optómetras colegiados, con autorrefractometría
+            computarizada, biomicroscopía y técnicas clínicas avanzadas.
+          </p>
+        </div>
+
+        <div class="cabecera__insignias">
+          <span class="insignia"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-check"/></svg>Equipos calibrados</span>
+        </div>
+
+        <!-- FOTO DEL HERO -->
+        <div class="cabecera__foto">
+          <img src="../assets/ExamenVisual.jpg" alt="Optómetra atendiendo a un paciente">
+        </div>
+      </section>
+    </div>
+
+    <div class="banda banda--puntos">
+      <section class="bloque" id="servicios">
+        <div class="servicios">
+
+          <a class="servicio aparece" href="./contacto.html#cita">
+            <div class="servicio__img">
+              <img src="../assets/examen-optometria.webp" alt="Evaluación optométrica con equipo computarizado" loading="lazy">
+            </div>
+            <span class="icono"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-eye"/></svg></span>
+            <h3>Evaluación Optométrica</h3>
+            <p>
+              Evaluación especializada de la visión para conocer el estado visual del paciente,
+              refracción computarizada, agudeza visual y agudeza binocular.
+            </p>
+            <div class="servicio__datos">
+              <div><span><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-clock"/></svg>Duración</span> <strong>30 min</strong></div>
+              <div><span>Inversión</span> <strong class="precio">S/ 45.00</strong></div>
+            </div>
+            <span class="servicio__flecha" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#i-arrow"/></svg></span>
+          </a>
+
+          <a class="servicio aparece" href="./contacto.html#cita">
+            <div class="servicio__img">
+              <img src="../assets/descarte-patologias.jpeg" alt="Revisión ocular para descarte de patologías" loading="lazy">
+            </div>
+            <span class="icono"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-clipboard"/></svg></span>
+            <h3>Descarte de Patologías Oculares</h3>
+            <p>
+              Evaluación orientada a identificar posibles alteraciones que requieren atención
+              especializada: cataratas, glaucoma, carnosidades y ojo seco.
+            </p>
+            <div class="servicio__datos">
+              <div><span><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-clock"/></svg>Duración</span> <strong>40 min</strong></div>
+              <div><span>Inversión</span> <strong class="precio">S/ 65.00</strong></div>
+            </div>
+            <span class="servicio__flecha" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#i-arrow"/></svg></span>
+          </a>
+
+          <a class="servicio aparece" href="./contacto.html#cita">
+            <div class="servicio__img">
+              <img src="../assets/Medida_lentescontacto.jpg" alt="Medición para adaptación de lentes de contacto" loading="lazy">
+            </div>
+            <span class="icono"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-lens"/></svg></span>
+            <h3>Adaptación de Lentes de Contacto</h3>
+            <p>
+              Evaluación corneal y prueba de tolerancia con lentes personalizados, queratometría,
+              asesoría de higiene y régimen de porte seguro.
+            </p>
+            <div class="servicio__datos">
+              <div><span><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-clock"/></svg>Duración</span> <strong>45 min</strong></div>
+              <div><span>Inversión</span> <strong class="precio">S/ 55.00</strong></div>
+            </div>
+            <span class="servicio__flecha" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#i-arrow"/></svg></span>
+          </a>
+
+          <a class="servicio aparece" href="./contacto.html#cita">
+            <div class="servicio__img">
+              <img src="../assets/Terapia_visual.jpg" alt="Sesión de terapia visual y ortóptica" loading="lazy">
+            </div>
+            <span class="icono"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-target"/></svg></span>
+            <h3>Terapia Visual y Ortóptica</h3>
+            <p>
+              Ejercicios y rehabilitación visual para problemas de enfoque, convergencia, ojo vago
+              (ambliopía) y fatiga astenópica por pantallas digitales.
+            </p>
+            <div class="servicio__datos">
+              <div><span><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-clock"/></svg>Duración</span> <strong>45 min</strong></div>
+              <div><span>Inversión</span> <strong class="precio">S/ 50.00</strong></div>
+            </div>
+            <span class="servicio__flecha" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#i-arrow"/></svg></span>
+          </a>
+
+        </div>
+      </section>
+    </div>
+
+    <div class="banda banda--oscura">
+      <svg class="onda onda--sup" viewBox="0 0 1440 60" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0H1440V20C1200 70 960 0 720 30S240 60 0 20Z"/></svg>
+
+      <section class="cta-final">
+        <span class="subtitulo">Tu próximo paso</span>
+        <h2>¿Listo para cuidar tu vista?</h2>
+        <p>Elige el servicio que necesitas y agenda tu cita en minutos.</p>
+        <div class="botones">
+          <a href="./contacto.html#cita" class="btn btn--azul">Reservar cita</a>
+          <a href="./productos.html" class="btn btn--borde-claro">Ver productos</a>
+        </div>
+      </section>
+    </div>
+
+  </main>
+
+  <a class="wsp" href="https://wa.me/51938835536" target="_blank" rel="noopener noreferrer" aria-label="Escríbenos por WhatsApp">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" stroke="none" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm5.2 14.2c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.3-.7-2.8-1.2-4.6-4-4.7-4.2-.1-.2-1.1-1.5-1.1-2.8s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 1.9c.1.1.1.3 0 .5l-.3.5-.4.4c-.1.1-.3.3-.1.6.2.3.7 1.2 1.5 1.9 1 .9 1.9 1.2 2.2 1.3.3.1.4.1.6-.1l.8-.9c.2-.3.4-.2.6-.1l1.8.9c.3.1.5.2.5.3.1.2.1.8-.1 1.4Z"/></svg>
+  </a>
+
+  <footer class="footer">
+    <div class="footer__contenido">
+      <div class="footer__col footer__col--marca">
+        <h3>OptoSaluD+ <span class="etiqueta">Salud Visual Integral</span></h3>
+        <p>
+          Optometría clínica, contactología y asesoramiento óptico
+          para toda la familia en Huancayo, Junín.
+        </p>
+      </div>
+
+      <div class="footer__col">
+        <h4>Navegación</h4>
+        <a href="../../index.html">Inicio</a>
+        <a href="./servicios.html">Servicios Médicos</a>
+        <a href="./productos.html">Catálogo de Productos</a>
+        <a href="./nosotros.html">Nosotros</a>
+        <a href="./resenas.html">Reseñas</a>
+      </div>
+
+      <div class="footer__col">
+        <h4>Atención</h4>
+        <a href="./contacto.html#cita">Reservar cita</a>
+        <a href="../../index.html#ubicacion">Cómo llegar</a>
+        <a href="./contacto.html">Contacto</a>
+      </div>
+    </div>
+
+    <div class="footer__legal">
+      <span>© 2026 OptoSaluD+. Todos los derechos reservados.</span>
+      <span>Resolución Sanitaria N° 4192-DIRESA/JUN • RUC: 20608912341</span>
+    </div>
+  </footer>
+
+  <script type="module" src="../main.js"></script>
+</body>
+</html>

@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>OptoSaluD+ - Panel de Administración</title>
+  <link rel="stylesheet" href="/src/css/admin.css">
+</head>
+<body class="admin-body">
+
+  <!-- PANTALLA DE LOGIN (Oculta tras autenticarse) -->
+  <section id="pantalla-login" hidden>
+    <form id="form-login" class="login-caja">
+      <h1>OptoSaluD+</h1>
+      <small>Acceso administrador</small>
+      <input type="email" id="login-correo" placeholder="Correo" required autocomplete="username">
+      <input type="password" id="login-clave" placeholder="Contraseña" required autocomplete="current-password">
+      <p id="login-error"></p>
+      <button type="submit">Ingresar</button>
+    </form>
+  </section>
+
+  <!-- PANEL PRINCIPAL (Se muestra al iniciar sesión) -->
+  <div id="panel-admin" hidden>
+
+    <!-- MENÚ LATERAL DE NAVEGACIÓN -->
+    <aside class="menu">
+      <h2>OptoSaluD+</h2>
+      <small>Portal Admin</small>
+
+      <button class="btn-menu activo" data-vista="bienvenida">Inicio Admin</button>
+      <button class="btn-menu" data-vista="citas">Gestión de Citas</button>
+      <button class="btn-menu" data-vista="pedidos">Historial de Pedidos</button>
+      <button class="btn-menu" data-vista="catalogo">Productos y Stock</button>
+      <button class="btn-menu" data-vista="resenas">Reseñas y Testimonios</button>
+
+      <a href="/index.html">← Volver a la web</a>
+      <button id="btn-salir" class="btn-salir" type="button">Cerrar sesión</button>
+    </aside>
+
+    <!-- CONTENIDO DINÁMICO DE LAS VISTAS -->
+    <main class="contenido">
+
+      <!-- VISTA 1: BIENVENIDA -->
+      <section id="vista-bienvenida" class="vista activa">
+        <h1>Bienvenido al Panel de Administración</h1>
+        <p>Selecciona un módulo en el menú lateral para empezar a gestionar la plataforma.</p>
+      </section>
+
+      <!-- VISTA 2: GESTIÓN DE CITAS -->
+      <section id="vista-citas" class="vista">
+        <h1>Gestión de Citas</h1>
+
+        <form class="formulario" id="form-filtro-citas">
+          <input type="text" id="citas-buscar" placeholder="Buscar por cliente o teléfono">
+          <select id="citas-estado">
+            <option value="">Todos los estados</option>
+            <option value="pendiente">Pendiente</option>
+            <option value="confirmada">Confirmada</option>
+            <option value="atendida">Atendida</option>
+            <option value="cancelada">Cancelada</option>
+            <option value="noasistio">No asistió</option>
+          </select>
+          <button type="submit">Buscar</button>
+        </form>
+
+        <table>
+          <thead>
+            <tr>
+              <th>Paciente</th>
+              <th>Contacto</th>
+              <th>Motivo</th>
+              <th>Mensaje</th>
+              <th>Estado</th>
+              <th>Acciones</th>
+            </tr>
+          </thead>
+          <tbody id="tabla-citas-body"></tbody>
+        </table>
+      </section>
+
+      <!-- VISTA 3: HISTORIAL DE PEDIDOS Y RECETAS -->
+      <section id="vista-pedidos" class="vista">
+        <h1>Historial General de Pedidos</h1>
+        <p>Administra las compras solicitadas, recetas enviadas, estados de laboratorio y entregas.</p>
+
+        <div class="formulario" style="margin-bottom: 20px; display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
+          <strong style="margin-right: 10px;">Filtrar estado:</strong>
+          <button type="button" class="filtro-pedido activo" data-estado="todos">Todos</button>
+          <button type="button" class="filtro-pedido" data-estado="Pendiente">Pendientes</button>
+          <button type="button" class="filtro-pedido" data-estado="En Biselado">En Biselado</button>
+          <button type="button" class="filtro-pedido" data-estado="Completado">Entregados</button>
+        </div>
+
+        <div id="tabla-pedidos-admin">
+          <p>Cargando historial de pedidos...</p>
+        </div>
+      </section>
+
+      <!-- VISTA 4: PRODUCTOS Y STOCK -->
+      <section id="vista-catalogo" class="vista">
+        <h1>Productos y Stock</h1>
+
+        <form class="formulario" id="form-nuevo-producto">
+          <input type="text" id="prod-nombre" name="nombre" placeholder="Nombre del producto" required>
+          <input type="text" id="prod-categoria" name="categoria" placeholder="Categoría">
+          <input type="number" id="prod-precio" name="precio" placeholder="Precio (S/)" min="0" step="0.01" required>
+          <input type="number" id="prod-stock" name="stock" placeholder="Stock" min="0">
+          <input type="text" id="prod-imagen" name="imagen" placeholder="URL de la imagen (opcional)">
+          <button type="submit">Guardar Producto</button>
+        </form>
+
+        <table>
+          <thead>
+            <tr>
+              <th>Producto</th>
+              <th>Categoría</th>
+              <th>Precio</th>
+              <th>Stock</th>
+              <th>Acciones</th>
+            </tr>
+          </thead>
+          <tbody id="tabla-catalogo-body"></tbody>
+        </table>
+      </section>
+
+      <!-- VISTA 5: RESEÑAS Y TESTIMONIOS -->
+      <section id="vista-resenas" class="vista">
+        <h1>Reseñas y Testimonios</h1>
+
+        <table>
+          <thead>
+            <tr>
+              <th>Usuario</th>
+              <th>Comentario</th>
+              <th>Calificación</th>
+              <th>Estado</th>
+              <th>Acciones</th>
+            </tr>
+          </thead>
+          <tbody id="tabla-resenas-body"></tbody>
+        </table>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- SCRIPT DE LOGICA Y RUTAS DEL ADMIN -->
+  <script type="module" src="/src/js/services/admin.js"></script>
+  
+</body>
+</html>

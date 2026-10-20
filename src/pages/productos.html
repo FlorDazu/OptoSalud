@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>OptoSaluD+ - Catálogo de Productos</title>
+
+  <link rel="icon" type="image/png" href="../assets/LogoOptoSalud.png">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/catalogo.css">
+</head>
+<body>
+
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+    <symbol id="i-check" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="9"/>
+      <path d="m8 12 3 3 5-6"/>
+    </symbol>
+    <symbol id="i-search" viewBox="0 0 24 24">
+      <circle cx="11" cy="11" r="7"/>
+      <path d="m20 20-3.5-3.5"/>
+    </symbol>
+  </svg>
+
+  <div class="topbar">
+    <div class="topbar__izq">
+      <span>Lunes a Sábado: 8:30 AM - 7:30 PM</span>
+    </div>
+    <div class="topbar__der">
+      <span>Central: 938 835 536</span>
+    </div>
+  </div>
+
+  <header class="nav">
+    <a href="../../index.html" class="nav__logo">
+      <img src="../assets/LogoOptoSalud.png" alt="OptoSaluD+ Logo">
+    </a>
+
+    <ul class="nav__menu" id="nav-menu">
+      <li><a href="../../index.html">Inicio</a></li>
+
+      <li class="nav__dropdown" id="nav-dropdown">
+        <a href="#" class="nav__dropdown-toggle activo" id="dropdown-toggle">
+          Productos y Servicios <span class="flecha">&#9662;</span>
+        </a>
+        <ul class="dropdown__menu">
+          <li>
+            <a href="./servicios.html">
+              <strong>Servicios Médicos</strong>
+              <small>Exámenes de vista, refracción y cotizador</small>
+            </a>
+          </li>
+          <li>
+            <a href="./productos.html">
+              <strong>Catálogo de Productos</strong>
+              <small>Monturas, lunas, ofertas y delivery</small>
+            </a>
+          </li>
+        </ul>
+      </li>
+
+      <li><a href="./nosotros.html">Nosotros</a></li>
+      <li><a href="./resenas.html">Reseñas</a></li>
+      <li><a href="./contacto.html">Contacto</a></li>
+    </ul>
+
+    <div class="nav__acciones">
+      <a href="../../admin.html" class="nav__admin">Portal Admin</a>
+      <a href="./contacto.html#cita" class="btn-cita">Reservar Cita</a>
+    </div>
+
+    <button class="nav__toggle" id="nav-toggle" aria-label="Abrir menú de navegación">
+      <span class="bar"></span>
+      <span class="bar"></span>
+      <span class="bar"></span>
+    </button>
+  </header>
+
+  <main>
+
+    <div class="banda banda--hero">
+      <section class="cabecera">
+        <div class="cabecera__texto">
+          <span class="etiqueta">Garantía óptica certificada</span>
+          <h1>Catálogo de <span class="azul">productos</span> ópticos</h1>
+          <p>
+            Monturas anatómicas de diseño internacional, tratamientos antirreflejo
+            de última generación y lentes de contacto de alto paso de oxígeno.
+          </p>
+        </div>
+      </section>
+    </div>
+
+    <div class="banda banda--puntos">
+      <section class="bloque" id="productos">
+
+        <div class="filtros">
+          <label class="buscador">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-search"/></svg>
+            <input type="text" id="buscador" placeholder="Buscar monturas, marcas, lunas o filtros...">
+          </label>
+          <div class="filtros__botones">
+            <button class="filtro activo" data-categoria="todos">Todos</button>
+            <button class="filtro" data-categoria="monturas">Monturas</button>
+            <button class="filtro" data-categoria="lunas">Lunas de Alta Tecnología</button>
+            <button class="filtro" data-categoria="contacto">Lentes de Contacto</button>
+          </div>
+        </div>
+
+        <p class="catalogo__contador">Mostrando <strong id="contador-productos">0</strong> productos</p>
+
+        <div class="productos" id="lista-productos">
+          <p class="vacio">Cargando productos...</p>
+        </div>
+      </section>
+    </div>
+
+    <div class="banda banda--oscura">
+      <svg class="onda onda--sup" viewBox="0 0 1440 60" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0H1440V20C1200 70 960 0 720 30S240 60 0 20Z"/></svg>
+
+      <section class="cta-final">
+        <span class="subtitulo">Te ayudamos a elegir</span>
+        <h2>¿No encuentras lo que buscas?</h2>
+        <p>Escríbenos y te asesoramos para encontrar la montura o los lentes ideales para ti.</p>
+        <div class="botones">
+          <a href="https://wa.me/51938835536" target="_blank" rel="noopener noreferrer" class="btn btn--azul">Escribir por WhatsApp</a>
+          <a href="./contacto.html#cita" class="btn btn--borde-claro">Reservar cita</a>
+        </div>
+      </section>
+    </div>
+
+  </main>
+
+  <a class="wsp" href="https://wa.me/51938835536" target="_blank" rel="noopener noreferrer" aria-label="Escríbenos por WhatsApp">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" stroke="none" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm5.2 14.2c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.3-.7-2.8-1.2-4.6-4-4.7-4.2-.1-.2-1.1-1.5-1.1-2.8s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 1.9c.1.1.1.3 0 .5l-.3.5-.4.4c-.1.1-.3.3-.1.6.2.3.7 1.2 1.5 1.9 1 .9 1.9 1.2 2.2 1.3.3.1.4.1.6-.1l.8-.9c.2-.3.4-.2.6-.1l1.8.9c.3.1.5.2.5.3.1.2.1.8-.1 1.4Z"/></svg>
+  </a>
+
+  <footer class="footer">
+    <div class="footer__contenido">
+      <div class="footer__col footer__col--marca">
+        <h3>OptoSaluD+ <span class="etiqueta">Salud Visual Integral</span></h3>
+        <p>
+          Optometría clínica, contactología y asesoramiento óptico
+          para toda la familia en Huancayo, Junín.
+        </p>
+      </div>
+
+      <div class="footer__col">
+        <h4>Navegación</h4>
+        <a href="../../index.html">Inicio</a>
+        <a href="./servicios.html">Servicios Médicos</a>
+        <a href="./productos.html">Catálogo de Productos</a>
+        <a href="./nosotros.html">Nosotros</a>
+        <a href="./resenas.html">Reseñas</a>
+      </div>
+
+      <div class="footer__col">
+        <h4>Atención</h4>
+        <a href="./contacto.html#cita">Reservar cita</a>
+        <a href="../../index.html#ubicacion">Cómo llegar</a>
+        <a href="./contacto.html">Contacto</a>
+      </div>
+    </div>
+
+    <div class="footer__legal">
+      <span>© 2026 OptoSaluD+. Todos los derechos reservados.</span>
+      <span>Resolución Sanitaria N° 4192-DIRESA/JUN • RUC: 20608912341</span>
+    </div>
+  </footer>
+
+  <script type="module" src="../main.js"></script>
+</body>
+</html>

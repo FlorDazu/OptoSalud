@@ -1,0 +1,422 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+:root {
+  /* Sistema de Colores Admin */
+  --primary: #0a5ca8;
+  --primary-hover: #084a88;
+  --primary-light: #e6f0fb;
+  --bg-body: #f8fafc;
+  --bg-surface: #ffffff;
+  --text-main: #0f172a;
+  --text-muted: #596575;
+  --border-light: #e2e8f0;
+  --danger: #ef4444;
+  --danger-light: #fee2e2;
+  --success: #16a34a;
+  --warning: #e67e22;
+
+  /* Tipografía y Estructura */
+  --font-base: 'Inter', system-ui, sans-serif;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --transition: all 0.2s ease;
+
+  /* Sombras */
+  --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+  --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.05), 0 2px 4px -2px rgb(0 0 0 / 0.05);
+  --shadow-glow: 0 4px 14px 0 rgba(10, 92, 168, 0.25);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+/* Necesario porque #panel-admin usa display: contents */
+[hidden] {
+  display: none !important;
+}
+
+body.admin-body {
+  margin: 0;
+  display: flex;
+  min-height: 100vh;
+  font-family: var(--font-base);
+  background: var(--bg-body);
+  color: var(--text-main);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* El panel no altera el layout flex del body */
+#panel-admin {
+  display: contents;
+}
+
+/* Menú Lateral */
+.menu {
+  width: 260px;
+  background: var(--bg-surface);
+  border-right: 1px solid var(--border-light);
+  padding: 24px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.menu h2 {
+  margin: 0 0 24px;
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--primary);
+  letter-spacing: -0.02em;
+}
+
+.menu small {
+  display: block;
+  font-size: 11px;
+  color: var(--text-muted);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-bottom: 8px;
+}
+
+.menu button {
+  text-align: left;
+  padding: 12px 16px;
+  border: none;
+  border-radius: var(--radius-md);
+  background: transparent;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  color: var(--text-muted);
+  transition: var(--transition);
+}
+
+.menu button:hover {
+  background: var(--bg-body);
+  color: var(--text-main);
+}
+
+.menu button.activo {
+  background: var(--primary-light);
+  color: var(--primary);
+  font-weight: 600;
+}
+
+.menu a {
+  margin-top: auto;
+  color: var(--text-muted);
+  font-size: 13px;
+  text-decoration: none;
+  font-weight: 500;
+  transition: var(--transition);
+}
+
+.menu a:hover {
+  color: var(--primary);
+}
+
+.menu .btn-salir {
+  color: var(--danger);
+  background: var(--danger-light);
+  text-align: center;
+  font-weight: 600;
+}
+
+.menu .btn-salir:hover {
+  background: #fecaca;
+  color: var(--danger);
+}
+
+/* Panel de Contenido */
+.contenido {
+  flex: 1;
+  padding: 40px;
+  max-width: 1400px;
+  margin: 0 auto;
+}
+
+/* Transición al cambiar vistas */
+.vista {
+  display: none;
+  animation: fadeIn 0.3s ease;
+}
+
+.vista.activa {
+  display: block;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+h1 {
+  font-size: 26px;
+  font-weight: 700;
+  margin: 0 0 24px;
+  letter-spacing: -0.02em;
+}
+
+/* Formularios */
+.formulario {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 16px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-lg);
+  padding: 24px;
+  margin-bottom: 32px;
+  box-shadow: var(--shadow-sm);
+}
+
+.formulario input,
+.formulario select {
+  padding: 12px 14px;
+  font-size: 14px;
+  font-family: var(--font-base);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-md);
+  background: var(--bg-body);
+  color: var(--text-main);
+  transition: var(--transition);
+}
+
+.formulario input:focus,
+.formulario select:focus {
+  outline: none;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px var(--primary-light);
+  background: var(--bg-surface);
+}
+
+.check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  color: var(--text-main);
+  cursor: pointer;
+}
+
+.formulario button {
+  background: var(--primary);
+  color: #fff;
+  border: none;
+  border-radius: var(--radius-md);
+  font-weight: 600;
+  cursor: pointer;
+  padding: 12px 20px;
+  font-family: var(--font-base);
+  font-size: 14px;
+  transition: var(--transition);
+  box-shadow: var(--shadow-glow);
+  align-self: end;
+}
+
+.formulario button:hover {
+  background: var(--primary-hover);
+  transform: translateY(-1px);
+  box-shadow: 0 6px 16px 0 rgba(10, 92, 168, 0.35);
+}
+
+.formulario button:active {
+  transform: translateY(0);
+}
+
+/* Tablas de Datos */
+table {
+  width: 100%;
+  border-collapse: collapse;
+  background: var(--bg-surface);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  font-size: 14px;
+  box-shadow: var(--shadow-sm);
+  border: 1px solid var(--border-light);
+}
+
+th {
+  background: #f8fafc;
+  text-align: left;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  font-weight: 600;
+  color: var(--text-muted);
+  padding: 16px;
+  border-bottom: 1px solid var(--border-light);
+}
+
+th, td {
+  padding: 16px;
+  border-bottom: 1px solid var(--border-light);
+  vertical-align: middle;
+}
+
+tr:last-child td {
+  border-bottom: none;
+}
+
+tr:hover td {
+  background-color: var(--bg-body);
+}
+
+td button,
+td .btn-link {
+  padding: 8px 12px;
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-md);
+  background: var(--bg-surface);
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 500;
+  font-family: var(--font-base);
+  color: var(--text-main);
+  text-decoration: none;
+  display: inline-block;
+  transition: var(--transition);
+}
+
+td button:hover,
+td .btn-link:hover {
+  background: var(--bg-body);
+  border-color: #cbd5e1;
+}
+
+td button.peligro {
+  color: var(--danger);
+  background: var(--danger-light);
+  border-color: transparent;
+}
+
+td button.peligro:hover {
+  background: #fecaca;
+  transform: scale(1.02);
+}
+
+td button.exito {
+  color: #fff;
+  background: var(--success);
+  border-color: transparent;
+}
+
+td button.exito:hover {
+  background: #15803d;
+}
+
+/* Acciones en fila */
+td.acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+
+/* Etiquetas de estado */
+.badge {
+  display: inline-block;
+  padding: 3px 12px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #fff;
+}
+
+.badge--pendiente { background: var(--warning); }
+.badge--aprobada,
+.badge--confirmada,
+.badge--atendida { background: var(--success); }
+.badge--cancelada,
+.badge--noasistio { background: var(--danger); }
+
+select.cambiar-estado {
+  margin-top: 6px;
+  padding: 6px 8px;
+  font-size: 13px;
+  font-family: var(--font-base);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-md);
+  background: var(--bg-body);
+}
+
+/* Login */
+#pantalla-login {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+}
+
+.login-caja {
+  width: 100%;
+  max-width: 380px;
+  padding: 36px 32px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-md);
+}
+
+.login-caja h1 {
+  font-size: 24px;
+  margin: 0 0 4px;
+  color: var(--primary);
+}
+
+.login-caja small {
+  display: block;
+  margin-bottom: 20px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.login-caja input {
+  width: 100%;
+  margin-bottom: 12px;
+  padding: 12px 14px;
+  font-size: 14px;
+  font-family: var(--font-base);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-md);
+  background: var(--bg-body);
+}
+
+.login-caja input:focus {
+  outline: none;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px var(--primary-light);
+  background: var(--bg-surface);
+}
+
+.login-caja button {
+  width: 100%;
+  padding: 12px;
+  border: none;
+  border-radius: var(--radius-md);
+  background: var(--primary);
+  color: #fff;
+  font-weight: 600;
+  font-size: 14px;
+  font-family: var(--font-base);
+  cursor: pointer;
+  box-shadow: var(--shadow-glow);
+  transition: var(--transition);
+}
+
+.login-caja button:hover {
+  background: var(--primary-hover);
+}
+
+#login-error {
+  color: var(--danger);
+  font-size: 13px;
+  min-height: 1.2em;
+  margin: 0 0 8px;
+}
