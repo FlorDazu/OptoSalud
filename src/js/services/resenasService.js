@@ -5,10 +5,214 @@ import {
   getDocs,
   updateDoc,
   deleteDoc,
-  doc
+  doc,
+  limit,
+  orderBy,
+  query,
+  startAfter,
+  where
 } from "firebase/firestore";
+import {
+  PAGE_SIZE_RESENAS,
+  CACHE_RESENAS_TTL,
+  leerCacheResenas,
+  guardarCacheResenas
+} from "./resenasCache.js";
+import {
+  crearTarjetaResena,
+  ordenarResenasPorFecha
+} from "./resenasRenderer.js";
 
 const coleccionRef = collection(db, "resenas");
+
+/* =====================================================
+   RESEÑAS PÚBLICAS: PAGINACIÓN, CACHÉ Y RENDERIZADO
+===================================================== */
+const INDICE_RESENAS_KEY = "opto_resenas_indice_fecha";
+
+let resenasPublicas = [];
+let ultimoDocResena = null;
+let hayMasResenas = true;
+let resenasInicializadas = false;
+let cargandoResenas = false;
+let cacheResenasTimestamp = 0;
+let cacheResenasHtml = "";
+let indiceFechaDisponible = (() => {
+  try {
+    return sessionStorage.getItem(INDICE_RESENAS_KEY) !== "0";
+  } catch {
+    return true;
+  }
+})();
+
+function actualizarBotonResenas() {
+  const boton = document.getElementById("btn-cargar-mas-resenas");
+  if (!boton) return;
+  boton.hidden = !hayMasResenas;
+  boton.disabled = cargandoResenas;
+  boton.textContent = cargandoResenas ? "Cargando..." : "Cargar más reseñas";
+}
+
+function renderResenasPublicas(htmlPrevio = "") {
+  const contenedor = document.getElementById("lista-resenas");
+  if (!contenedor) return;
+
+  if (resenasPublicas.length === 0) {
+    contenedor.innerHTML = '<p class="vacio">Aún no hay experiencias publicadas.</p>';
+    contenedor.dataset.cacheRender = "1";
+    actualizarBotonResenas();
+    return;
+  }
+
+  resenasPublicas = ordenarResenasPorFecha(resenasPublicas);
+  const html = resenasPublicas.map(crearTarjetaResena).join("");
+
+  if (html !== htmlPrevio) {
+    contenedor.innerHTML = html;
+  }
+
+  contenedor.dataset.cacheRender = "1";
+  actualizarBotonResenas();
+}
+
+function marcarIndiceFecha(disponible) {
+  indiceFechaDisponible = disponible;
+
+  try {
+    if (disponible) {
+      sessionStorage.removeItem(INDICE_RESENAS_KEY);
+    } else {
+      sessionStorage.setItem(INDICE_RESENAS_KEY, "0");
+    }
+  } catch {
+    // sessionStorage puede no estar disponible en modo privado.
+  }
+}
+
+async function consultarLoteResenas(desdeDoc = null) {
+  const filtrosBase = [where("estado", "==", "aprobada")];
+
+  if (indiceFechaDisponible) {
+    try {
+      const filtrosOrdenados = [
+        ...filtrosBase,
+        orderBy("fecha", "desc")
+      ];
+      if (desdeDoc) filtrosOrdenados.push(startAfter(desdeDoc));
+      filtrosOrdenados.push(limit(PAGE_SIZE_RESENAS));
+
+      const snap = await getDocs(query(coleccionRef, ...filtrosOrdenados));
+      marcarIndiceFecha(true);
+      return snap;
+    } catch (error) {
+      // Si el índice compuesto aún no está creado, se evita repetir esta
+      // consulta durante la sesión y se usa el fallback sin orden.
+      if (error?.code !== "failed-precondition") throw error;
+      marcarIndiceFecha(false);
+    }
+  }
+
+  const filtrosFallback = [...filtrosBase];
+  if (desdeDoc) filtrosFallback.push(startAfter(desdeDoc));
+  filtrosFallback.push(limit(PAGE_SIZE_RESENAS));
+
+  return getDocs(query(coleccionRef, ...filtrosFallback));
+}
+
+async function cargarLoteResenas({ reemplazar = false } = {}) {
+  if (cargandoResenas) return;
+  cargandoResenas = true;
+  actualizarBotonResenas();
+
+  try {
+    const snap = await consultarLoteResenas(reemplazar ? null : ultimoDocResena);
+    const nuevos = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+
+    if (reemplazar) resenasPublicas = [];
+
+    const ids = new Set(resenasPublicas.map((r) => r.id));
+    nuevos.forEach((resena) => {
+      if (!ids.has(resena.id)) {
+        resenasPublicas.push(resena);
+        ids.add(resena.id);
+      }
+    });
+
+    ultimoDocResena = snap.docs.length
+      ? snap.docs[snap.docs.length - 1]
+      : ultimoDocResena;
+    hayMasResenas = snap.size === PAGE_SIZE_RESENAS;
+
+    renderResenasPublicas(
+      reemplazar && document.getElementById("lista-resenas")?.dataset.cacheRender === "1"
+        ? cacheResenasHtml
+        : ""
+    );
+
+    const primeraPagina = resenasPublicas.slice(0, PAGE_SIZE_RESENAS);
+    const primeraPaginaHtml = primeraPagina.map(crearTarjetaResena).join("");
+    cacheResenasHtml = primeraPaginaHtml;
+    cacheResenasTimestamp = guardarCacheResenas(
+      primeraPagina,
+      primeraPaginaHtml
+    );
+  } catch (error) {
+    console.error("Error cargando reseñas públicas:", error);
+    if (resenasPublicas.length === 0) {
+      const contenedor = document.getElementById("lista-resenas");
+      if (contenedor) {
+        contenedor.innerHTML = '<p class="vacio">No se pudieron cargar las reseñas.</p>';
+      }
+    }
+    hayMasResenas = false;
+  } finally {
+    cargandoResenas = false;
+    actualizarBotonResenas();
+  }
+}
+
+/**
+ * Carga las reseñas aprobadas en lotes de 4. La primera página se pinta
+ * desde localStorage para que el regreso a la página sea instantáneo.
+ */
+export async function iniciarResenasPublicas() {
+  const contenedor = document.getElementById("lista-resenas");
+  if (!contenedor || resenasInicializadas) return;
+  resenasInicializadas = true;
+
+  const { items: cache, timestamp, html } = leerCacheResenas();
+  cacheResenasTimestamp = timestamp;
+  cacheResenasHtml = html;
+  if (cache.length > 0) {
+    resenasPublicas = ordenarResenasPorFecha(cache).slice(0, PAGE_SIZE_RESENAS);
+    hayMasResenas = cache.length >= PAGE_SIZE_RESENAS;
+
+    const cacheYaPintada =
+      cache.length <= PAGE_SIZE_RESENAS
+      && contenedor.dataset.cacheRender === "1";
+
+    if (cacheYaPintada) {
+      actualizarBotonResenas();
+    } else {
+      renderResenasPublicas();
+    }
+
+    // Si no hay más páginas conocidas y la caché es reciente, se evita
+    // una lectura innecesaria a Firestore.
+    if (
+      cache.length < PAGE_SIZE_RESENAS
+      && Date.now() - cacheResenasTimestamp < CACHE_RESENAS_TTL
+    ) {
+      return;
+    }
+  }
+
+  document
+    .getElementById("btn-cargar-mas-resenas")
+    ?.addEventListener("click", () => cargarLoteResenas());
+
+  await cargarLoteResenas({ reemplazar: true });
+}
 
 /* ---------------- CRUD ---------------- */
 
@@ -70,14 +274,7 @@ export function calcularPromedio(resenas) {
   return (suma / aprobadas.length).toFixed(1);
 }
 
-export function escaparHTML(texto) {
-  return String(texto ?? "")
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;")
-    .replace(/'/g, "&#39;");
-}
+export { escaparHTML } from "./resenasRenderer.js";
 
 /* ---------------- FORMULARIO PÚBLICO ---------------- */
 

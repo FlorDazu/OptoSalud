@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Iniciar Sesión - OptoSaluD+</title>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/header.css">
+</head>
+<body>
+
+  <main class="contenido">
+    <div class="formulario" style="max-width: 440px; margin: 40px auto;">
+      <span class="subtitulo">PORTAL DEL PACIENTE</span>
+      <h2>Inicia sesión en OptoSaluD+</h2>
+      <p>Revisa tus recetas, cotizaciones, pedidos y el carrito asociado a tu cuenta.</p>
+
+      <form id="form-login-paciente">
+        <label for="login-email">Correo Electrónico *</label>
+        <input type="email" id="login-email" placeholder="paciente@ejemplo.com" autocomplete="username" required>
+
+        <label for="login-pass">Contraseña *</label>
+        <input type="password" id="login-pass" placeholder="Tu contraseña" autocomplete="current-password" required>
+
+        <p id="error-login" style="color: #ef4444; font-size: 13px; margin: 8px 0; display: none;"></p>
+
+        <button type="submit" class="btn btn--azul btn-enviar" id="btn-iniciar-sesion">Iniciar Sesión</button>
+      </form>
+
+      <p style="text-align: center; margin-top: 18px; font-size: 13px;">
+        ¿Aún no tienes cuenta?
+        <a href="./registro.html" style="color: #0284c7; font-weight: 700;">Crear Cuenta</a>
+      </p>
+
+      <p style="text-align: center; margin-top: 8px; font-size: 13px;">
+        <a href="../../index.html" style="color: #64748b;">← Volver al inicio</a>
+      </p>
+    </div>
+  </main>
+
+  <script type="module">
+    import { iniciarSesion } from '../js/services/authService.js';
+
+    const form = document.getElementById('form-login-paciente');
+    const errorEl = document.getElementById('error-login');
+    const btnSubmit = document.getElementById('btn-iniciar-sesion');
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      errorEl.style.display = 'none';
+
+      const correo = document.getElementById('login-email').value.trim();
+      const clave = document.getElementById('login-pass').value;
+
+      if (!correo.includes('@')) {
+        errorEl.textContent = 'Por favor, ingresa un correo electrónico válido con @.';
+        errorEl.style.display = 'block';
+        return;
+      }
+
+      btnSubmit.disabled = true;
+      btnSubmit.textContent = 'Ingresando...';
+
+      try {
+        await iniciarSesion(correo, clave);
+        window.location.href = '../../index.html';
+      } catch (err) {
+        console.error('Error al iniciar sesión:', err);
+        errorEl.textContent = 'Correo o contraseña incorrectos. Inténtalo nuevamente.';
+        errorEl.style.display = 'block';
+        btnSubmit.disabled = false;
+        btnSubmit.textContent = 'Iniciar Sesión';
+      }
+    });
+  </script>
+</body>
+</html>

@@ -1,6 +1,6 @@
 import { db } from '../firebase/config.js';
 import {
-  collection, getDocs, addDoc, updateDoc, deleteDoc, doc
+  collection, getDocs, addDoc, updateDoc, deleteDoc, doc, onSnapshot, query, orderBy
 } from 'firebase/firestore';
 import { escaparHTML } from './ui-utils.js';
 import { iniciarSesion, cerrarSesion, protegerPanel } from './authService.js';
@@ -17,12 +17,28 @@ const ESTADOS_CITA = {
 };
 
 let citas = [];
+let unsubscribeUsuarios = null;
+let unsubscribePedidos = null;
+const productosCache = new Map();
+
+const CATEGORIAS_PRODUCTO = [
+  'Monturas',
+  'Lentes de sol',
+  'Lentes oftálmicas',
+  'Lentes de contacto',
+  'Accesorios Óptica',
+  'Líquidos y Soluciones'
+];
+
+const ESTADOS_PEDIDO = ['Pendiente', 'En Proceso', 'Atendido', 'Cancelado'];
 
 document.addEventListener('DOMContentLoaded', () => {
   iniciarMenu();
   iniciarLogin();
+  iniciarUsuarios();
   iniciarProductos();
   iniciarCitas();
+  iniciarPedidos();
   iniciarResenas();
 });
 
@@ -39,8 +55,10 @@ function iniciarLogin() {
     () => {
       pantallaLogin.hidden = true;
       panel.hidden = false;
+      cargarUsuarios();
       cargarCitas();
       cargarProductos();
+      cargarPedidos();
       cargarResenas();
     },
     () => {
@@ -73,6 +91,17 @@ function iniciarLogin() {
 function iniciarMenu() {
   const botones = document.querySelectorAll('.btn-menu');
   const vistas = document.querySelectorAll('.vista');
+  const btnMenu = document.getElementById('btn-menu-admin');
+  const menu = document.getElementById('menu-admin');
+
+  const alternarMenu = (abrir) => {
+    if (!menu || !btnMenu) return;
+    const abierto = typeof abrir === 'boolean' ? abrir : !menu.classList.contains('abierto');
+    menu.classList.toggle('abierto', abierto);
+    btnMenu.setAttribute('aria-expanded', String(abierto));
+  };
+
+  btnMenu?.addEventListener('click', () => alternarMenu());
 
   botones.forEach(btn => {
     btn.addEventListener('click', () => {
@@ -82,7 +111,87 @@ function iniciarMenu() {
       btn.classList.add('activo');
       const target = document.getElementById(`vista-${btn.dataset.vista}`);
       if (target) target.classList.add('activa');
+
+      alternarMenu(false);
     });
+  });
+}
+
+/* =====================================================
+   CRUD PACIENTES REGISTRADOS (Colección "pacientes")
+===================================================== */
+function cargarUsuarios() {
+  const tbody = document.getElementById('tabla-usuarios-body');
+  if (!tbody) return;
+
+  // Consulta en tiempo real a la colección 'pacientes'
+  const q = query(collection(db, 'pacientes'), orderBy('fechaRegistro', 'desc'));
+
+  if (unsubscribeUsuarios) unsubscribeUsuarios();
+
+  unsubscribeUsuarios = onSnapshot(q, (snapshot) => {
+    if (snapshot.empty) {
+      tbody.innerHTML = '<tr><td colspan="5">No hay pacientes registrados aún.</td></tr>';
+      return;
+    }
+
+    let filas = '';
+    snapshot.forEach(d => {
+      const u = d.data();
+      const id = d.id;
+
+      let fecha = 'Reciente';
+      if (u.fechaRegistro) {
+        if (typeof u.fechaRegistro.toDate === 'function') {
+          fecha = u.fechaRegistro.toDate().toLocaleDateString('es-PE');
+        } else {
+          fecha = new Date(u.fechaRegistro).toLocaleDateString('es-PE');
+        }
+      }
+
+      let tel = (u.telefono || '').replace(/\D/g, '');
+      if (tel.length === 9) tel = '51' + tel;
+
+      filas += `<tr>
+        <td><strong>${escaparHTML(u.nombre || 'Sin nombre')}</strong></td>
+        <td>
+          ${tel 
+            ? `<a class="btn-link" href="https://wa.me/${tel}" target="_blank" rel="noopener">${escaparHTML(u.telefono)} 💬</a>` 
+            : escaparHTML(u.telefono || '-')}
+        </td>
+        <td>${escaparHTML(u.email || '-')}</td>
+        <td>${fecha}</td>
+        <td class="acciones">
+          <button class="peligro" data-accion="eliminar-usuario" data-id="${id}">🗑️ Eliminar</button>
+        </td>
+      </tr>`;
+    });
+
+    tbody.innerHTML = filas;
+  }, (err) => {
+    console.error('Error cargando lista de pacientes:', err);
+    tbody.innerHTML = '<tr><td colspan="5">Error al cargar la lista de pacientes.</td></tr>';
+  });
+}
+
+function iniciarUsuarios() {
+  const tbody = document.getElementById('tabla-usuarios-body');
+  if (!tbody) return;
+
+  tbody.addEventListener('click', async (e) => {
+    const btn = e.target.closest('button[data-accion="eliminar-usuario"]');
+    if (!btn) return;
+
+    if (!confirm('¿Estás seguro de eliminar este paciente del registro?')) return;
+
+    try {
+      // Elimina directamente desde la colección 'pacientes'
+      await deleteDoc(doc(db, 'pacientes', btn.dataset.id));
+      alert('✅ Paciente eliminado del registro');
+    } catch (err) {
+      console.error('Error eliminando paciente:', err);
+      alert('❌ No se pudo eliminar el paciente.');
+    }
   });
 }
 
@@ -216,12 +325,33 @@ function iniciarCitas() {
 /* =====================================================
    CRUD 2: PRODUCTOS
 ===================================================== */
+function normalizarCategoriaAdmin(categoria) {
+  const valor = String(categoria || '').trim();
+  if (CATEGORIAS_PRODUCTO.includes(valor)) return valor;
+
+  const texto = valor
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '');
+
+  if (texto.includes('montura')) return 'Monturas';
+  if (texto.includes('contacto')) return 'Lentes de contacto';
+  if (texto.includes('liquido') || texto.includes('solucion')) return 'Líquidos y Soluciones';
+  if (texto.includes('accesorio')) return 'Accesorios Óptica';
+  if (texto.includes('oftalmic')) return 'Lentes oftálmicas';
+  if (texto.includes('sol')) return 'Lentes de sol';
+  if (texto.includes('luna')) return 'Lentes oftálmicas';
+  return '';
+}
+
 async function cargarProductos() {
   const tbody = document.getElementById('tabla-catalogo-body');
   if (!tbody) return;
 
   try {
     const snap = await getDocs(collection(db, 'productos'));
+    productosCache.clear();
+
     if (snap.empty) {
       tbody.innerHTML = '<tr><td colspan="5">No hay productos en catálogo.</td></tr>';
       return;
@@ -230,6 +360,8 @@ async function cargarProductos() {
     let filas = '';
     snap.forEach(d => {
       const data = d.data();
+      productosCache.set(d.id, data);
+
       const precio = Number(data.precio || 0).toFixed(2);
       const stock = Number(data.stock) || 0;
       filas += `<tr>
@@ -238,6 +370,7 @@ async function cargarProductos() {
         <td>S/ ${precio}</td>
         <td>${stock}</td>
         <td class="acciones">
+          <button class="btn-editar-prod" data-id="${d.id}">✏️ Editar</button>
           <button class="peligro" data-accion="eliminar-producto" data-id="${d.id}">🗑️ Eliminar</button>
         </td>
       </tr>`;
@@ -252,45 +385,278 @@ async function cargarProductos() {
 function iniciarProductos() {
   const formProd = document.getElementById('form-nuevo-producto');
   const tbody = document.getElementById('tabla-catalogo-body');
+  if (!formProd || !tbody) return;
+
+  const prodId = document.getElementById('prod-id');
+  const prodNombre = document.getElementById('prod-nombre');
+  const prodCategoria = document.getElementById('prod-categoria');
+  const prodPrecio = document.getElementById('prod-precio');
+  const prodStock = document.getElementById('prod-stock');
+  const prodImagen = document.getElementById('prod-imagen');
+  const btnGuardar = formProd.querySelector('button[type="submit"]');
+  const btnCancelar = document.getElementById('btn-cancelar-edicion');
+
+  function limpiarFormularioProducto() {
+    formProd.reset();
+    if (prodId) prodId.value = '';
+    if (btnGuardar) btnGuardar.textContent = 'Guardar Producto';
+    if (btnCancelar) btnCancelar.style.display = 'none';
+  }
 
   formProd.addEventListener('submit', async (e) => {
     e.preventDefault();
 
-    const nombre = document.getElementById('prod-nombre').value.trim();
-    const categoria = document.getElementById('prod-categoria').value.trim();
-    const precio = parseFloat(document.getElementById('prod-precio').value);
-    const stock = parseInt(document.getElementById('prod-stock').value, 10) || 0;
-    const imagen = document.getElementById('prod-imagen').value.trim() || '/src/assets/LogoOptoSalud.png';
+    const id = prodId ? prodId.value.trim() : '';
+    const nombre = prodNombre.value.trim();
+    const categoria = prodCategoria.value;
+    const precio = parseFloat(prodPrecio.value);
+    const stock = parseInt(prodStock.value, 10) || 0;
+    const imagen = prodImagen.value.trim() || '/src/assets/LogoOptoSalud.png';
+
+    if (!CATEGORIAS_PRODUCTO.includes(categoria)) {
+      alert('Selecciona una categoría válida para el producto.');
+      return;
+    }
+
+    const productoActual = id ? productosCache.get(id) : null;
+    const datos = {
+      nombre,
+      categoria,
+      precio: Number.isFinite(precio) ? precio : 0,
+      stock,
+      imagen,
+      visible: productoActual ? productoActual.visible !== false : true
+    };
 
     try {
-      await addDoc(collection(db, 'productos'), {
-        nombre,
-        categoria,
-        precio,
-        stock,
-        imagen,
-        visible: true,
-        fechaCreacion: new Date()
-      });
-      alert('✅ Producto agregado exitosamente');
-      formProd.reset();
-      cargarProductos();
+      if (id) {
+        await updateDoc(doc(db, 'productos', id), {
+          ...datos,
+          ultimaActualizacion: new Date()
+        });
+        alert('✅ Producto actualizado exitosamente');
+      } else {
+        await addDoc(collection(db, 'productos'), {
+          ...datos,
+          fechaCreacion: new Date()
+        });
+        alert('✅ Producto agregado exitosamente');
+      }
+
+      limpiarFormularioProducto();
+      await cargarProductos();
     } catch (err) {
       console.error('Error al guardar el producto:', err);
       alert('❌ Error al intentar guardar el producto.');
     }
   });
 
+  btnCancelar?.addEventListener('click', limpiarFormularioProducto);
+
   tbody.addEventListener('click', async (e) => {
-    const btn = e.target.closest('button[data-accion="eliminar-producto"]');
-    if (!btn) return;
+    const btnEditar = e.target.closest('.btn-editar-prod');
+    if (btnEditar) {
+      const producto = productosCache.get(btnEditar.dataset.id);
+      if (!producto) return;
+
+      if (prodId) prodId.value = btnEditar.dataset.id;
+      prodNombre.value = producto.nombre || '';
+      prodCategoria.value = normalizarCategoriaAdmin(producto.categoria);
+      prodPrecio.value = producto.precio ?? '';
+      prodStock.value = producto.stock ?? 0;
+      prodImagen.value = producto.imagen || '';
+
+      if (btnGuardar) btnGuardar.textContent = 'Actualizar Producto';
+      if (btnCancelar) btnCancelar.style.display = 'inline-block';
+
+      formProd.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      return;
+    }
+
+    const btnEliminar = e.target.closest('button[data-accion="eliminar-producto"]');
+    if (!btnEliminar) return;
     if (!confirm('¿Estás seguro de eliminar este producto?')) return;
+
     try {
-      await deleteDoc(doc(db, 'productos', btn.dataset.id));
-      cargarProductos();
+      await deleteDoc(doc(db, 'productos', btnEliminar.dataset.id));
+      if (prodId && prodId.value === btnEliminar.dataset.id) {
+        limpiarFormularioProducto();
+      }
+      await cargarProductos();
     } catch (err) {
       console.error('Error al eliminar producto:', err);
       alert('❌ Ocurrió un error al intentar eliminar el producto.');
+    }
+  });
+}
+
+/* =====================================================
+   PEDIDOS (colección "pedidos")
+===================================================== */
+function fechaPedido(valor) {
+  if (!valor) return null;
+  if (typeof valor.toDate === 'function') return valor.toDate();
+  const fecha = new Date(valor);
+  return Number.isNaN(fecha.getTime()) ? null : fecha;
+}
+
+function formatearFechaPedido(valor) {
+  const fecha = fechaPedido(valor);
+  if (!fecha) return 'Sin fecha';
+  return fecha.toLocaleString('es-PE', {
+    day: '2-digit',
+    month: 'short',
+    year: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit'
+  });
+}
+
+function telefonoPedido(telefono) {
+  let tel = String(telefono || '').replace(/\D/g, '');
+  if (tel.length === 9) tel = '51' + tel;
+  return tel;
+}
+
+function resumenProductosPedido(pedido) {
+  const items = Array.isArray(pedido.items) ? pedido.items : [];
+
+  if (items.length === 0) {
+    return escaparHTML(pedido.itemsResumen || 'Sin productos');
+  }
+
+  return items.map(item => {
+    const cantidad = Number(item.cantidad) || 1;
+    return `<div>${escaparHTML(item.nombre || 'Producto')} <small>x${cantidad}</small></div>`;
+  }).join('');
+}
+
+function tipoEntregaPedido(pedido) {
+  const tipo = pedido.tipoEntrega
+    || (pedido.direccionEnvio && typeof pedido.direccionEnvio === 'object'
+      ? pedido.direccionEnvio.tipo
+      : '');
+
+  if (tipo === 'recojo') return 'Recojo en tienda';
+  if (tipo === 'domicilio') return 'Envío a domicilio';
+  return 'No especificado';
+}
+
+function direccionPedido(pedido) {
+  const direccion = pedido.direccionEnvio;
+
+  if (typeof direccion === 'string' && direccion.trim()) {
+    return direccion.trim();
+  }
+
+  if (direccion && typeof direccion === 'object') {
+    const partes = [
+      direccion.direccion,
+      direccion.distrito,
+      direccion.provincia,
+      direccion.departamento
+    ].filter(Boolean);
+
+    if (partes.length > 0) {
+      const referencia = direccion.referencia ? ` (Ref: ${direccion.referencia})` : '';
+      return `${partes.join(', ')}${referencia}`;
+    }
+  }
+
+  return 'Sin dirección registrada';
+}
+
+function cargarPedidos() {
+  const tbody = document.getElementById('tabla-pedidos-body');
+  if (!tbody) return;
+
+  if (unsubscribePedidos) unsubscribePedidos();
+
+  const q = query(collection(db, 'pedidos'), orderBy('fecha', 'desc'));
+
+  unsubscribePedidos = onSnapshot(q, (snapshot) => {
+    if (snapshot.empty) {
+      tbody.innerHTML = '<tr><td colspan="6">No hay pedidos registrados aún.</td></tr>';
+      return;
+    }
+
+    tbody.innerHTML = snapshot.docs.map(d => {
+      const pedido = d.data();
+      const estado = ESTADOS_PEDIDO.includes(pedido.estado) ? pedido.estado : 'Pendiente';
+      const total = Number(pedido.total) || 0;
+      const costoEnvio = Number(pedido.costoEnvio) || 0;
+      const tel = telefonoPedido(pedido.clienteTelefono);
+      const estadoClase = estado.toLowerCase().replace(/\s+/g, '-');
+      const operacion = pedido.numeroOperacion
+        ? `<br><small>Op.: ${escaparHTML(pedido.numeroOperacion)}</small>`
+        : '';
+
+      const opciones = ESTADOS_PEDIDO.map(opcion => `
+        <option value="${opcion}" ${opcion === estado ? 'selected' : ''}>${opcion}</option>
+      `).join('');
+
+      return `<tr>
+        <td>
+          <strong>${escaparHTML(pedido.clienteNombre || 'Paciente Web')}</strong><br>
+          <small>${escaparHTML(pedido.clienteEmail || 'sin_email')}</small><br>
+          ${tel
+            ? `<a class="btn-link" href="https://wa.me/${tel}" target="_blank" rel="noopener">${escaparHTML(pedido.clienteTelefono)} 💬</a>`
+            : escaparHTML(pedido.clienteTelefono || 'Sin número')}
+          ${pedido.clienteDni ? `<br><small>DNI/CE: ${escaparHTML(pedido.clienteDni)}</small>` : ''}
+          <br><small><strong>Entrega:</strong> ${escaparHTML(tipoEntregaPedido(pedido))}</small>
+          <br><small>${escaparHTML(direccionPedido(pedido))}</small>
+          <br><small><strong>Pago:</strong> ${escaparHTML(pedido.metodoPago || 'No especificado')}</small>${operacion}
+        </td>
+        <td>${resumenProductosPedido(pedido)}</td>
+        <td>
+          <strong>S/ ${total.toFixed(2)}</strong><br>
+          <small>Envío: ${costoEnvio === 0 ? 'Gratis' : `S/ ${costoEnvio.toFixed(2)}`}</small>
+        </td>
+        <td>${escaparHTML(formatearFechaPedido(pedido.fecha))}</td>
+        <td>
+          <span class="badge badge--${estadoClase}">${escaparHTML(estado)}</span><br>
+          <select class="cambiar-estado cambiar-estado-pedido" data-id="${d.id}">${opciones}</select>
+        </td>
+        <td class="acciones">
+          <button class="peligro" data-accion="eliminar-pedido" data-id="${d.id}">🗑️ Eliminar</button>
+        </td>
+      </tr>`;
+    }).join('');
+  }, (err) => {
+    console.error('Error cargando pedidos:', err);
+    tbody.innerHTML = '<tr><td colspan="6">Error al cargar los pedidos.</td></tr>';
+  });
+}
+
+function iniciarPedidos() {
+  const tbody = document.getElementById('tabla-pedidos-body');
+  if (!tbody) return;
+
+  tbody.addEventListener('change', async (e) => {
+    const selector = e.target.closest('.cambiar-estado-pedido');
+    if (!selector) return;
+
+    try {
+      await updateDoc(doc(db, 'pedidos', selector.dataset.id), {
+        estado: selector.value,
+        actualizadoEn: new Date()
+      });
+    } catch (err) {
+      console.error('Error actualizando el estado del pedido:', err);
+      alert('❌ No se pudo actualizar el estado del pedido.');
+    }
+  });
+
+  tbody.addEventListener('click', async (e) => {
+    const btn = e.target.closest('button[data-accion="eliminar-pedido"]');
+    if (!btn) return;
+    if (!confirm('¿Eliminar este pedido definitivamente?')) return;
+
+    try {
+      await deleteDoc(doc(db, 'pedidos', btn.dataset.id));
+    } catch (err) {
+      console.error('Error eliminando el pedido:', err);
+      alert('❌ No se pudo eliminar el pedido.');
     }
   });
 }

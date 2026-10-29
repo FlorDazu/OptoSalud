@@ -328,8 +328,11 @@ td.acciones {
 .badge--pendiente { background: var(--warning); }
 .badge--aprobada,
 .badge--confirmada,
-.badge--atendida { background: var(--success); }
+.badge--atendida,
+.badge--atendido { background: var(--success); }
+.badge--en-proceso { background: var(--primary); }
 .badge--cancelada,
+.badge--cancelado,
 .badge--noasistio { background: var(--danger); }
 
 select.cambiar-estado {
@@ -419,4 +422,62 @@ select.cambiar-estado {
   font-size: 13px;
   min-height: 1.2em;
   margin: 0 0 8px;
+}
+
+/* =====================================================
+   MENÚ RESPONSIVE DEL PANEL ADMINISTRATIVO
+===================================================== */
+.btn-menu-admin {
+  display: none;
+  position: fixed;
+  top: 16px;
+  left: 16px;
+  z-index: 1100;
+  width: 44px;
+  height: 44px;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-md);
+  background: var(--bg-surface);
+  color: var(--primary);
+  font-size: 22px;
+  line-height: 1;
+  cursor: pointer;
+  box-shadow: var(--shadow-md);
+}
+
+@media (max-width: 900px) {
+  .btn-menu-admin {
+    display: inline-flex;
+  }
+
+  .menu {
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    z-index: 1050;
+    width: 270px;
+    max-width: 85vw;
+    overflow-y: auto;
+    transform: translateX(-105%);
+    transition: transform 0.25s ease;
+    box-shadow: var(--shadow-md);
+  }
+
+  .menu.abierto {
+    transform: translateX(0);
+  }
+
+  .contenido {
+    width: 100%;
+    padding: 80px 20px 32px;
+  }
+
+  table {
+    display: block;
+    overflow-x: auto;
+    white-space: nowrap;
+  }
 }

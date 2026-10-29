@@ -23,14 +23,20 @@
   <!-- PANEL PRINCIPAL (Se muestra al iniciar sesión) -->
   <div id="panel-admin" hidden>
 
+    <!-- BOTÓN DE MENÚ (visible en móviles) -->
+    <button id="btn-menu-admin" class="btn-menu-admin" type="button" aria-label="Abrir menú de administración" aria-expanded="false" aria-controls="menu-admin">
+      ☰
+    </button>
+
     <!-- MENÚ LATERAL DE NAVEGACIÓN -->
-    <aside class="menu">
+    <aside class="menu" id="menu-admin">
       <h2>OptoSaluD+</h2>
       <small>Portal Admin</small>
 
       <button class="btn-menu activo" data-vista="bienvenida">Inicio Admin</button>
+      <button class="btn-menu" data-vista="usuarios">Pacientes Registrados</button>
       <button class="btn-menu" data-vista="citas">Gestión de Citas</button>
-      <button class="btn-menu" data-vista="pedidos">Historial de Pedidos</button>
+      <button class="btn-menu" data-vista="pedidos">📦 Historial de Pedidos</button>
       <button class="btn-menu" data-vista="catalogo">Productos y Stock</button>
       <button class="btn-menu" data-vista="resenas">Reseñas y Testimonios</button>
 
@@ -47,7 +53,26 @@
         <p>Selecciona un módulo en el menú lateral para empezar a gestionar la plataforma.</p>
       </section>
 
-      <!-- VISTA 2: GESTIÓN DE CITAS -->
+      <!-- VISTA 2: PACIENTES REGISTRADOS (NUEVA) -->
+      <section id="vista-usuarios" class="vista">
+        <h1>Pacientes / Usuarios Registrados</h1>
+        <p>Visualiza y administra las cuentas de pacientes registradas en la plataforma.</p>
+
+        <table>
+          <thead>
+            <tr>
+              <th>Nombre y Apellidos</th>
+              <th>Contacto (WhatsApp)</th>
+              <th>Correo Electrónico</th>
+              <th>Fecha de Registro</th>
+              <th>Acciones</th>
+            </tr>
+          </thead>
+          <tbody id="tabla-usuarios-body"></tbody>
+        </table>
+      </section>
+
+      <!-- VISTA 3: GESTIÓN DE CITAS -->
       <section id="vista-citas" class="vista">
         <h1>Gestión de Citas</h1>
 
@@ -79,35 +104,47 @@
         </table>
       </section>
 
-      <!-- VISTA 3: HISTORIAL DE PEDIDOS Y RECETAS -->
+      <!-- VISTA 4: HISTORIAL DE PEDIDOS -->
       <section id="vista-pedidos" class="vista">
         <h1>Historial General de Pedidos</h1>
-        <p>Administra las compras solicitadas, recetas enviadas, estados de laboratorio y entregas.</p>
+        <p>Administra las compras solicitadas, estados de preparación y entregas.</p>
 
-        <div class="formulario" style="margin-bottom: 20px; display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
-          <strong style="margin-right: 10px;">Filtrar estado:</strong>
-          <button type="button" class="filtro-pedido activo" data-estado="todos">Todos</button>
-          <button type="button" class="filtro-pedido" data-estado="Pendiente">Pendientes</button>
-          <button type="button" class="filtro-pedido" data-estado="En Biselado">En Biselado</button>
-          <button type="button" class="filtro-pedido" data-estado="Completado">Entregados</button>
-        </div>
-
-        <div id="tabla-pedidos-admin">
-          <p>Cargando historial de pedidos...</p>
-        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>Cliente / Contacto</th>
+              <th>Productos</th>
+              <th>Total</th>
+              <th>Fecha</th>
+              <th>Estado</th>
+              <th>Acciones</th>
+            </tr>
+          </thead>
+          <tbody id="tabla-pedidos-body"></tbody>
+        </table>
       </section>
 
-      <!-- VISTA 4: PRODUCTOS Y STOCK -->
+      <!-- VISTA 5: PRODUCTOS Y STOCK -->
       <section id="vista-catalogo" class="vista">
         <h1>Productos y Stock</h1>
 
         <form class="formulario" id="form-nuevo-producto">
+          <input type="hidden" id="prod-id" value="">
           <input type="text" id="prod-nombre" name="nombre" placeholder="Nombre del producto" required>
-          <input type="text" id="prod-categoria" name="categoria" placeholder="Categoría">
+          <select id="prod-categoria" name="categoria" required>
+            <option value="">Selecciona una categoría</option>
+            <option value="Monturas">Monturas</option>
+            <option value="Lentes de sol">Lentes de sol</option>
+            <option value="Lentes oftálmicas">Lentes oftálmicas</option>
+            <option value="Lentes de contacto">Lentes de contacto</option>
+            <option value="Accesorios Óptica">Accesorios Óptica</option>
+            <option value="Líquidos y Soluciones">Líquidos y Soluciones</option>
+          </select>
           <input type="number" id="prod-precio" name="precio" placeholder="Precio (S/)" min="0" step="0.01" required>
           <input type="number" id="prod-stock" name="stock" placeholder="Stock" min="0">
           <input type="text" id="prod-imagen" name="imagen" placeholder="URL de la imagen (opcional)">
           <button type="submit">Guardar Producto</button>
+          <button type="button" id="btn-cancelar-edicion" style="display:none;">Cancelar Edición</button>
         </form>
 
         <table>
@@ -124,7 +161,7 @@
         </table>
       </section>
 
-      <!-- VISTA 5: RESEÑAS Y TESTIMONIOS -->
+      <!-- VISTA 6: RESEÑAS Y TESTIMONIOS -->
       <section id="vista-resenas" class="vista">
         <h1>Reseñas y Testimonios</h1>
 
@@ -147,6 +184,6 @@
 
   <!-- SCRIPT DE LOGICA Y RUTAS DEL ADMIN -->
   <script type="module" src="/src/js/services/admin.js"></script>
-  
+
 </body>
 </html>

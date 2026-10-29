@@ -7,6 +7,8 @@
 
   <link rel="icon" type="image/png" href="../assets/LogoOptoSalud.png">
 
+  <link rel="preconnect" href="https://firestore.googleapis.com" crossorigin>
+  <link rel="preconnect" href="https://identitytoolkit.googleapis.com" crossorigin>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -71,6 +73,10 @@
 
     <div class="nav__acciones">
       <a href="../../admin.html" class="nav__admin">Portal Admin</a>
+      <div id="contenedor-auth" style="display: flex; align-items: center; gap: 8px;">
+        <a href="./login.html" style="font-size: 13px; font-weight: 700; color: #0284c7; text-decoration: none; padding: 6px 10px;">Iniciar Sesión</a>
+        <a href="./registro.html" style="background: #0284c7; color: white; padding: 6px 12px; border-radius: 6px; font-size: 12px; font-weight: 700; text-decoration: none;">Crear Cuenta</a>
+      </div>
       <a href="./contacto.html#cita" class="btn-cita">Reservar Cita</a>
     </div>
 
@@ -106,17 +112,27 @@
           </label>
           <div class="filtros__botones">
             <button class="filtro activo" data-categoria="todos">Todos</button>
-            <button class="filtro" data-categoria="monturas">Monturas</button>
-            <button class="filtro" data-categoria="lunas">Lunas de Alta Tecnología</button>
-            <button class="filtro" data-categoria="contacto">Lentes de Contacto</button>
+            <button class="filtro" data-categoria="Monturas">Monturas</button>
+            <button class="filtro" data-categoria="Lentes de sol">Lentes de sol</button>
+            <button class="filtro" data-categoria="Lentes oftálmicas">Lentes oftálmicas</button>
+            <button class="filtro" data-categoria="Lentes de contacto">Lentes de contacto</button>
+            <button class="filtro" data-categoria="Accesorios Óptica">Accesorios Óptica</button>
+            <button class="filtro" data-categoria="Líquidos y Soluciones">Líquidos y Soluciones</button>
           </div>
         </div>
 
-        <p class="catalogo__contador">Mostrando <strong id="contador-productos">0</strong> productos</p>
+        <p class="catalogo__contador">
+          Mostrando <strong id="rango-productos">0</strong> de
+          <strong id="contador-productos">0</strong> productos
+        </p>
 
         <div class="productos" id="lista-productos">
           <p class="vacio">Cargando productos...</p>
         </div>
+
+        <nav class="catalogo__paginacion" aria-label="Paginación del catálogo">
+          <ul class="pagination" id="paginacion-catalogo"></ul>
+        </nav>
       </section>
     </div>
 

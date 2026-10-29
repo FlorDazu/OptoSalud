@@ -5,24 +5,25 @@ import {
   signOut,
   onAuthStateChanged
 } from "firebase/auth";
-import { doc, setDoc, getDoc } from "firebase/firestore";
+import { doc, getDoc, setDoc } from "firebase/firestore";
+import { loadUserCart, clearCartLocal } from "./cartService.js";
+import { escaparHTML } from "./ui-utils.js";
 
 /* --- 1. INICIAR SESIÓN --- */
 export function iniciarSesion(correo, clave) {
   return signInWithEmailAndPassword(auth, correo, clave);
 }
 
-/* --- 2. REGISTRAR PACIENTE / USUARIO --- */
-export async function registrarUsuario(nombre, telefono, correo, clave) {
-  // Crear credenciales en Firebase Auth
+/* --- 2. REGISTRAR PACIENTE (Colección "pacientes") --- */
+export async function registrarPaciente(nombre, telefono, correo, clave) {
   const userCredential = await createUserWithEmailAndPassword(auth, correo, clave);
   const usuario = userCredential.user;
 
-  // Guardar ficha del usuario en la colección "usuarios" de Firestore
-  await setDoc(doc(db, "usuarios", usuario.uid), {
-    nombre: nombre,
-    telefono: telefono,
-    email: correo,
+  await setDoc(doc(db, "pacientes", usuario.uid), {
+    uid: usuario.uid,
+    nombre: nombre.trim(),
+    telefono: telefono.trim(),
+    email: correo.trim(),
     rol: "cliente",
     fechaRegistro: new Date().toISOString()
   });
@@ -31,7 +32,8 @@ export async function registrarUsuario(nombre, telefono, correo, clave) {
 }
 
 /* --- 3. CERRAR SESIÓN --- */
-export function cerrarSesion() {
+export async function cerrarSesion() {
+  clearCartLocal();
   return signOut(auth);
 }
 
@@ -43,48 +45,74 @@ export function protegerPanel(mostrarPanel, mostrarLogin) {
   });
 }
 
-/* --- 5. SINCRONIZAR USUARIO LOGUEADO EN EL HEADER --- */
+/* --- 5. SINCRONIZAR BOTONES DE SESIÓN Y CARRITO EN EL HEADER --- */
+function rutaPaginaAuth(nombreArchivo) {
+  const estaEnSubcarpeta = window.location.pathname.includes("/src/pages/");
+  return estaEnSubcarpeta ? `./${nombreArchivo}` : `./src/pages/${nombreArchivo}`;
+}
+
+function obtenerContenedorAuth() {
+  let contenedorAuth = document.getElementById("contenedor-auth");
+  if (contenedorAuth) return contenedorAuth;
+
+  const contenedorAcciones = document.querySelector(".nav__acciones");
+  if (!contenedorAcciones) return null;
+
+  contenedorAuth = document.createElement("div");
+  contenedorAuth.id = "contenedor-auth";
+  contenedorAuth.style.cssText = "display: flex; align-items: center; gap: 8px;";
+
+  const btnCitaHeader = contenedorAcciones.querySelector(".btn-cita");
+  if (btnCitaHeader) {
+    contenedorAcciones.insertBefore(contenedorAuth, btnCitaHeader);
+  } else {
+    contenedorAcciones.appendChild(contenedorAuth);
+  }
+
+  return contenedorAuth;
+}
+
 export function escucharEstadoUsuario() {
   onAuthStateChanged(auth, async (usuario) => {
-    const btnRegistro = document.getElementById("btn-registro");
-    const contenedorAcciones = document.querySelector(".nav__acciones");
-
-    if (!contenedorAcciones) return;
+    const contenedorAuth = obtenerContenedorAuth();
+    if (!contenedorAuth) return;
 
     if (usuario) {
-      let nombreMostrar = usuario.email;
+      // ESTADO: SESIÓN ACTIVA
+      try {
+        await loadUserCart(usuario.uid);
+      } catch (error) {
+        console.warn("No se pudo cargar el carrito del paciente:", error);
+      }
+
+      let nombreMostrar = usuario.email || "Paciente";
 
       try {
-        const docSnap = await getDoc(doc(db, "usuarios", usuario.uid));
+        const docSnap = await getDoc(doc(db, "pacientes", usuario.uid));
         if (docSnap.exists() && docSnap.data().nombre) {
-          nombreMostrar = docSnap.data().nombre.split(" ")[0]; // Extrae el primer nombre
+          nombreMostrar = docSnap.data().nombre.split(" ")[0];
         }
       } catch (error) {
         console.warn("No se pudo obtener el perfil de Firestore:", error);
       }
 
-      if (btnRegistro) btnRegistro.style.display = "none";
-
-      let userBadge = document.getElementById("usuario-logged");
-      if (!userBadge) {
-        userBadge = document.createElement("div");
-        userBadge.id = "usuario-logged";
-        userBadge.style.cssText = "display: flex; align-items: center; gap: 10px;";
-        contenedorAcciones.appendChild(userBadge);
-      }
-
-      userBadge.innerHTML = `
-        <span style="font-size: 13px; font-weight: 700; color: #0284c7;">👤 ${nombreMostrar}</span>
-        <button id="btn-logout-header" style="background: transparent; border: none; color: #ef4444; font-size: 12px; font-weight: 700; cursor: pointer;">Salir</button>
+      contenedorAuth.innerHTML = `
+        <span style="font-size: 13px; font-weight: 700; color: #0284c7;">👤 Hola, ${escaparHTML(nombreMostrar)}</span>
+        <button id="btn-logout-header" type="button" style="background: #fee2e2; border: 1px solid #fca5a5; color: #ef4444; padding: 6px 10px; border-radius: 6px; font-size: 12px; font-weight: 700; cursor: pointer;">Cerrar sesión</button>
       `;
 
-      document.getElementById("btn-logout-header")?.addEventListener("click", () => {
-        cerrarSesion().then(() => window.location.reload());
+      document.getElementById("btn-logout-header")?.addEventListener("click", async () => {
+        await cerrarSesion();
+        window.location.reload();
       });
     } else {
-      const userBadge = document.getElementById("usuario-logged");
-      if (userBadge) userBadge.remove();
-      if (btnRegistro) btnRegistro.style.display = "inline-block";
+      // ESTADO: SIN SESIÓN
+      clearCartLocal();
+
+      contenedorAuth.innerHTML = `
+        <a href="${rutaPaginaAuth("login.html")}" style="font-size: 13px; font-weight: 700; color: #0284c7; text-decoration: none; padding: 6px 10px;">Iniciar Sesión</a>
+        <a href="${rutaPaginaAuth("registro.html")}" style="background: #0284c7; color: white; padding: 6px 12px; border-radius: 6px; font-size: 12px; font-weight: 700; text-decoration: none;">Crear Cuenta</a>
+      `;
     }
   });
 }

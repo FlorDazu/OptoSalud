@@ -58,6 +58,74 @@
 
 .catalogo__contador { margin: 0 0 24px 6px; font-size: 14px; color: var(--text-muted); }
 
+#productos { scroll-margin-top: 110px; }
+
+.catalogo__paginacion {
+  display: flex;
+  justify-content: center;
+  margin-top: 38px;
+}
+
+.catalogo__paginacion .pagination {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.catalogo__paginacion .page-item {
+  list-style: none;
+}
+
+.catalogo__paginacion .page-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  height: 44px;
+  padding: 0 14px;
+  border: 1px solid var(--border-light);
+  border-radius: 12px;
+  background: #ffffff;
+  color: var(--text-main);
+  font-family: var(--font-base);
+  font-size: 14px;
+  font-weight: 700;
+  text-decoration: none;
+  transition: var(--transition);
+}
+
+.catalogo__paginacion .page-link:hover {
+  border-color: var(--primary);
+  background: var(--primary-light);
+  color: var(--primary);
+}
+
+.catalogo__paginacion .page-item.active .page-link {
+  border-color: var(--primary);
+  background: var(--primary);
+  color: #ffffff;
+  box-shadow: var(--shadow-glow);
+}
+
+.catalogo__paginacion .page-item.disabled .page-link {
+  opacity: 0.55;
+  cursor: not-allowed;
+  pointer-events: none;
+  background: var(--bg-body);
+}
+
+.catalogo__paginacion .page-link:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.btn-agregar-carrito:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+
 .productos, #lista-productos {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
@@ -105,6 +173,23 @@
   .filtros { position: static; }
   .buscador { max-width: none; }
   .producto__foto { height: 240px; }
+}
+
+@media (max-width: 480px) {
+  .catalogo__paginacion {
+    margin-top: 28px;
+  }
+
+  .catalogo__paginacion .pagination {
+    gap: 6px;
+  }
+
+  .catalogo__paginacion .page-link {
+    min-width: 38px;
+    height: 38px;
+    padding: 0 9px;
+    font-size: 13px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

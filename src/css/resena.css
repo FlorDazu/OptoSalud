@@ -35,6 +35,22 @@
   margin-bottom: 0;
 }
 
+.resenas__mas {
+  display: flex;
+  justify-content: center;
+  margin-top: 34px;
+}
+
+.resenas__mas .btn {
+  padding: 13px 30px;
+}
+
+.resenas__mas .btn:disabled {
+  opacity: 0.65;
+  cursor: wait;
+  transform: none;
+}
+
 .resena, .tarjeta-resena {
   position: relative;
   background: #ffffff;

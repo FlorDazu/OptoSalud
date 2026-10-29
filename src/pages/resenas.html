@@ -7,6 +7,8 @@
 
   <link rel="icon" type="image/png" href="../assets/LogoOptoSalud.png">
 
+  <link rel="preconnect" href="https://firestore.googleapis.com" crossorigin>
+  <link rel="preconnect" href="https://identitytoolkit.googleapis.com" crossorigin>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -74,6 +76,10 @@
 
     <div class="nav__acciones">
       <a href="../../admin.html" class="nav__admin">Portal Admin</a>
+      <div id="contenedor-auth" style="display: flex; align-items: center; gap: 8px;">
+        <a href="./login.html" style="font-size: 13px; font-weight: 700; color: #0284c7; text-decoration: none; padding: 6px 10px;">Iniciar Sesión</a>
+        <a href="./registro.html" style="background: #0284c7; color: white; padding: 6px 12px; border-radius: 6px; font-size: 12px; font-weight: 700; text-decoration: none;">Crear Cuenta</a>
+      </div>
       <a href="./contacto.html#cita" class="btn-cita">Reservar Cita</a>
     </div>
 
@@ -116,6 +122,10 @@
 
         <div class="lista-resenas" id="lista-resenas">
           <p class="vacio">Cargando experiencias…</p>
+        </div>
+
+        <div class="resenas__mas">
+          <button type="button" id="btn-cargar-mas-resenas" class="btn btn--borde" hidden>Cargar más reseñas</button>
         </div>
       </section>
     </div>
@@ -234,7 +244,73 @@
     </div>
   </footer>
 
+  <script>
+    (() => {
+      try {
+        const cache = JSON.parse(localStorage.getItem("opto_resenas_cache_v2") || "null");
+        const items = Array.isArray(cache) ? cache : (Array.isArray(cache?.items) ? cache.items : []);
+        let html = cache && typeof cache.html === "string" ? cache.html : "";
+
+        if (!html && items.length > 0) {
+          const esc = (valor) => String(valor ?? "").replace(/[&<>"']/g, (caracter) => ({
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#39;"
+          }[caracter]));
+
+          const fecha = (valor) => {
+            if (!valor) return "";
+            const date = typeof valor === "object" && typeof valor.seconds === "number"
+              ? new Date(valor.seconds * 1000)
+              : new Date(valor);
+            return Number.isNaN(date.getTime())
+              ? ""
+              : date.toLocaleDateString("es-PE", { day: "2-digit", month: "long", year: "numeric" });
+          };
+
+          const iniciales = (nombre) => {
+            const partes = String(nombre || "").trim().split(/\s+/).filter(Boolean);
+            if (partes.length === 0) return "??";
+            return ((partes[0][0] || "") + (partes.length > 1 ? partes[1][0] : "")).toUpperCase();
+          };
+
+          html = items.slice(0, 4).map((resena) => {
+            const num = Math.min(5, Math.max(1, Number(resena.calificacion || resena.estrellas) || 5));
+            const estrellas = "★".repeat(num) + "☆".repeat(5 - num);
+            const respuesta = resena.respuesta
+              ? `<div class="respuesta-oficial"><strong>OptoSaluD+ responde:</strong><p>${esc(resena.respuesta)}</p></div>`
+              : "";
+
+            return `<article class="resena">
+      <div class="resena__nota">
+        <span class="estrellas" aria-label="Calificación: ${num} de 5 estrellas">${estrellas}</span>
+        <small>${num}/5</small>
+      </div>
+      <p class="resena__texto">"${esc(resena.comentario)}"</p>
+      <div class="resena__autor">
+        <span class="avatar">${esc(iniciales(resena.nombre))}</span>
+        <div>
+          <strong>${esc(resena.nombre)}</strong>
+          <small>${esc(fecha(resena.fecha))}</small>
+        </div>
+      </div>
+      ${respuesta}
+    </article>`;
+          }).join("");
+        }
+
+        const contenedor = document.getElementById("lista-resenas");
+        if (html && contenedor) {
+          contenedor.innerHTML = html;
+          contenedor.dataset.cacheRender = "1";
+        }
+      } catch {
+        // Si la caché no está disponible se mantiene el mensaje de carga.
+      }
+    })();
+  </script>
   <script type="module" src="../main.js"></script>
-  <script type="module" src="../js/views/resenasView.js"></script>
 </body>
 </html>

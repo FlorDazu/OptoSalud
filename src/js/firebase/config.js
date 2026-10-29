@@ -2,7 +2,6 @@
 import { initializeApp } from "firebase/app";
 import { getFirestore } from "firebase/firestore";
 import { getAuth } from "firebase/auth";
-import { getAnalytics } from "firebase/analytics";
 
 // Configuración de tu aplicación web en Firebase
 const firebaseConfig = {
@@ -17,9 +16,6 @@ const firebaseConfig = {
 
 // Inicializar Firebase
 const app = initializeApp(firebaseConfig);
-
-// Inicializar Analytics (solo si el entorno lo soporta en navegador)
-export const analytics = typeof window !== "undefined" ? getAnalytics(app) : null;
 
 // Inicializar y exportar servicios principales
 export const db = getFirestore(app);

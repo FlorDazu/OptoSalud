@@ -5,7 +5,7 @@
 // ============================================
 
 import "../../../css/style.css";
-import { iniciarCrud } from "../services/catalogoService.js"; // Ajusta la ruta a tu archivo de servicio/CRUD de catálogo
+import { iniciarCrud } from "../services/catalogService.js"; // Ajusta la ruta a tu archivo de servicio/CRUD de catálogo
 
 /**
  * Renderiza la interfaz del catálogo en el contenedor indicado

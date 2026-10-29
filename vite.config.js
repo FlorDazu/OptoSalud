@@ -1,21 +1,35 @@
 import { defineConfig } from 'vite';
-import { resolve } from 'path';
+import { resolve, dirname } from 'path';
 import { fileURLToPath } from 'url';
 
-const root = fileURLToPath(new URL('.', import.meta.url));
+// Vite carga este archivo como ESM: __dirname no existe de forma nativa.
+const __dirname = dirname(fileURLToPath(import.meta.url));
 
 export default defineConfig({
   build: {
+    target: 'esnext',
+    minify: 'terser',
+    cssCodeSplit: true,
     rollupOptions: {
       input: {
-        main: resolve(root, 'index.html'),
-        admin: resolve(root, 'admin.html'),
-        servicios: resolve(root, 'src/pages/servicios.html'),
-        productos: resolve(root, 'src/pages/productos.html'),
-        nosotros: resolve(root, 'src/pages/nosotros.html'),
-        resenas: resolve(root, 'src/pages/resenas.html'),
-        contacto: resolve(root, 'src/pages/contacto.html'),
+        main: resolve(__dirname, 'index.html'),
+        admin: resolve(__dirname, 'admin.html'),
+        productos: resolve(__dirname, 'src/pages/productos.html'),
+        checkout: resolve(__dirname, 'src/pages/checkout.html'),
+        contacto: resolve(__dirname, 'src/pages/contacto.html'),
+        login: resolve(__dirname, 'src/pages/login.html'),
+        nosotros: resolve(__dirname, 'src/pages/nosotros.html'),
+        registro: resolve(__dirname, 'src/pages/registro.html'),
+        resenas: resolve(__dirname, 'src/pages/resenas.html'),
+        servicios: resolve(__dirname, 'src/pages/servicios.html'),
       },
-    },
-  },
+      output: {
+        manualChunks(id) {
+          if (id.includes('node_modules/firebase')) {
+            return 'firebase-vendor';
+          }
+        }
+      }
+    }
+  }
 });

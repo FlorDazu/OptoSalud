@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Finalizar Compra - OptoSaluD+</title>
+
+  <link rel="icon" type="image/png" href="../assets/LogoOptoSalud.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/checkout.css">
+</head>
+<body class="checkout-body">
+
+  <header class="checkout-header">
+    <a href="../../index.html" class="checkout-header__logo">
+      <img src="../assets/LogoOptoSalud.png" alt="OptoSaluD+">
+    </a>
+    <a href="./productos.html" class="checkout-header__volver">← Seguir comprando</a>
+  </header>
+
+  <main class="checkout-page">
+    <div class="checkout-page__cabecera">
+      <span class="subtitulo">Compra segura</span>
+      <h1>Finalizar compra</h1>
+      <p>Completa tus datos de envío y elige el método de pago que prefieras.</p>
+    </div>
+
+    <!-- CARRITO VACÍO -->
+    <section id="checkout-vacio" class="checkout-vacio" hidden>
+      <h2>Tu carrito está vacío</h2>
+      <p>Agrega productos al carrito para continuar con la compra.</p>
+      <a href="./productos.html" class="btn btn--azul">Ver catálogo de productos</a>
+    </section>
+
+    <!-- FORMULARIO DE COMPRA -->
+    <div id="checkout-contenido" class="checkout-grid">
+      <form id="form-checkout" class="checkout-form" novalidate>
+
+        <!-- DATOS DEL CLIENTE -->
+        <section class="checkout-card">
+          <h2><span>1</span> Datos del cliente</h2>
+
+          <div class="checkout-campos">
+            <div class="campo campo--full">
+              <label for="chk-nombre">Nombre completo *</label>
+              <input type="text" id="chk-nombre" name="nombre" autocomplete="name" placeholder="Ej. Juan Pérez García" required>
+            </div>
+
+            <div class="campo">
+              <label for="chk-telefono">Teléfono / WhatsApp *</label>
+              <input type="tel" id="chk-telefono" name="telefono" inputmode="numeric" maxlength="9"
+                     placeholder="938835536" autocomplete="tel" required>
+            </div>
+
+            <div class="campo">
+              <label for="chk-dni">DNI / CE *</label>
+              <input type="text" id="chk-dni" name="dni" maxlength="12" placeholder="12345678" autocomplete="off" required>
+            </div>
+
+            <div class="campo campo--full">
+              <label for="chk-email">Correo electrónico *</label>
+              <input type="email" id="chk-email" name="email" placeholder="cliente@ejemplo.com" autocomplete="email" required>
+            </div>
+          </div>
+        </section>
+
+        <!-- ENTREGA -->
+        <section class="checkout-card">
+          <h2><span>2</span> Entrega del pedido</h2>
+
+          <div class="opciones-entrega">
+            <label class="opcion-card">
+              <input type="radio" name="tipo-entrega" value="domicilio" checked>
+              <span class="opcion-info">
+                <strong>Envío a domicilio</strong>
+                <small>S/ 10.00 · Gratis en compras desde S/ 150.00</small>
+              </span>
+            </label>
+
+            <label class="opcion-card">
+              <input type="radio" name="tipo-entrega" value="recojo">
+              <span class="opcion-info">
+                <strong>Recojo en tienda</strong>
+                <small>Gratis · Jr. Ica N° 586, Huancayo</small>
+              </span>
+            </label>
+          </div>
+
+          <div id="campos-domicilio" class="checkout-campos">
+            <div class="campo">
+              <label for="chk-departamento">Departamento *</label>
+              <input type="text" id="chk-departamento" name="departamento" placeholder="Junín">
+            </div>
+
+            <div class="campo">
+              <label for="chk-provincia">Provincia *</label>
+              <input type="text" id="chk-provincia" name="provincia" placeholder="Huancayo">
+            </div>
+
+            <div class="campo">
+              <label for="chk-distrito">Distrito *</label>
+              <input type="text" id="chk-distrito" name="distrito" placeholder="Huancayo">
+            </div>
+
+            <div class="campo campo--full">
+              <label for="chk-direccion">Dirección exacta *</label>
+              <input type="text" id="chk-direccion" name="direccion" placeholder="Av. Ejemplo 123, interior 4B">
+            </div>
+
+            <div class="campo campo--full">
+              <label for="chk-referencia">Referencia</label>
+              <input type="text" id="chk-referencia" name="referencia" placeholder="Frente al parque, portón negro">
+            </div>
+          </div>
+
+          <p id="info-recojo" class="checkout-info" hidden>
+            Recoge tu pedido en <strong>Jr. Ica N° 586, Huancayo</strong>, de lunes a sábado de 8:30 AM a 7:30 PM.
+          </p>
+        </section>
+
+        <!-- PAGO -->
+        <section class="checkout-card">
+          <h2><span>3</span> Método de pago</h2>
+
+          <div class="metodos-pago">
+            <label class="opcion-card">
+              <input type="radio" name="metodo-pago" value="yape" checked>
+              <span class="opcion-info">
+                <strong>Yape / Plin</strong>
+                <small>Transferencia inmediata</small>
+              </span>
+            </label>
+
+            <label class="opcion-card">
+              <input type="radio" name="metodo-pago" value="tarjeta">
+              <span class="opcion-info">
+                <strong>Tarjeta de crédito/débito</strong>
+                <small>Pago simulado y seguro</small>
+              </span>
+            </label>
+
+            <label class="opcion-card">
+              <input type="radio" name="metodo-pago" value="contraentrega">
+              <span class="opcion-info">
+                <strong>Pago contra entrega</strong>
+                <small>Pagas al recibir tu pedido</small>
+              </span>
+            </label>
+
+            <label class="opcion-card">
+              <input type="radio" name="metodo-pago" value="transferencia">
+              <span class="opcion-info">
+                <strong>Transferencia bancaria</strong>
+                <small>BCP / Interbank</small>
+              </span>
+            </label>
+          </div>
+
+          <!-- YAPE / PLIN -->
+          <div class="pago-detalle" data-pago="yape">
+            <div class="yape-caja">
+              <div class="yape-qr" aria-hidden="true">
+                <span>YAPE</span>
+                <strong>938 835 536</strong>
+                <small>OptoSaluD+</small>
+              </div>
+              <div>
+                <p>Yapea o plinea al número <strong>938 835 536</strong> a nombre de <strong>OptoSaluD+</strong>.</p>
+                <label for="chk-operacion-yape">Número de operación *</label>
+                <input type="text" id="chk-operacion-yape" name="operacion-yape" inputmode="numeric" maxlength="20" placeholder="Ej. 123456">
+              </div>
+            </div>
+          </div>
+
+          <!-- TARJETA -->
+          <div class="pago-detalle" data-pago="tarjeta" hidden>
+            <p class="checkout-nota">Formulario de demostración: no se realizará ningún cobro real.</p>
+            <div class="checkout-campos">
+              <div class="campo campo--full">
+                <label for="chk-tarjeta-numero">Número de tarjeta *</label>
+                <input type="text" id="chk-tarjeta-numero" name="tarjeta-numero" inputmode="numeric" maxlength="19" placeholder="0000 0000 0000 0000">
+              </div>
+              <div class="campo">
+                <label for="chk-tarjeta-exp">Expiración *</label>
+                <input type="text" id="chk-tarjeta-exp" name="tarjeta-exp" inputmode="numeric" maxlength="5" placeholder="MM/AA">
+              </div>
+              <div class="campo">
+                <label for="chk-tarjeta-cvc">CVC *</label>
+                <input type="text" id="chk-tarjeta-cvc" name="tarjeta-cvc" inputmode="numeric" maxlength="4" placeholder="123">
+              </div>
+            </div>
+          </div>
+
+          <!-- CONTRA ENTREGA -->
+          <div class="pago-detalle" data-pago="contraentrega" hidden>
+            <p class="checkout-nota">Pagarás en efectivo o con Yape al momento de recibir tu pedido. Coordinaremos la entrega por WhatsApp.</p>
+          </div>
+
+          <!-- TRANSFERENCIA -->
+          <div class="pago-detalle" data-pago="transferencia" hidden>
+            <p>Realiza la transferencia a la cuenta BCP <strong>193-1234567-0-89</strong> o Interbank <strong>200-3001234567</strong> a nombre de OptoSaluD+.</p>
+            <label for="chk-operacion-transferencia">Número de operación *</label>
+            <input type="text" id="chk-operacion-transferencia" name="operacion-transferencia" maxlength="30" placeholder="Ej. 987654321">
+          </div>
+        </section>
+
+        <p id="checkout-error" class="checkout-error" hidden></p>
+
+        <button type="submit" id="btn-confirmar-pedido" class="btn btn--azul checkout-confirmar">
+          Confirmar Pedido
+        </button>
+      </form>
+
+      <!-- RESUMEN -->
+      <aside class="checkout-resumen">
+        <h2>Resumen de tu pedido</h2>
+        <div id="checkout-items" class="checkout-resumen__items"></div>
+
+        <div class="checkout-resumen__linea">
+          <span>Subtotal</span>
+          <strong id="checkout-subtotal">S/ 0.00</strong>
+        </div>
+        <div class="checkout-resumen__linea">
+          <span>Costo de envío</span>
+          <strong id="checkout-envio">S/ 0.00</strong>
+        </div>
+        <div class="checkout-resumen__linea checkout-resumen__linea--total">
+          <span>Total</span>
+          <strong id="checkout-total">S/ 0.00</strong>
+        </div>
+
+        <p class="checkout-resumen__nota">Envío gratis en compras mayores a S/ 150.00. Los pagos son coordinados y verificados por OptoSaluD+.</p>
+      </aside>
+    </div>
+
+    <!-- PANTALLA DE ÉXITO -->
+    <section id="checkout-exito" class="checkout-exito" hidden>
+      <div class="checkout-exito__icono" aria-hidden="true">✓</div>
+      <h2>¡Pedido confirmado!</h2>
+      <p>Gracias por tu compra. Tu pedido <strong id="exito-pedido-id"></strong> fue registrado correctamente.</p>
+
+      <div id="exito-resumen" class="checkout-exito__resumen"></div>
+
+      <div class="checkout-exito__acciones">
+        <a id="btn-whatsapp-pedido" class="btn btn--azul" href="https://wa.me/51938835536" target="_blank" rel="noopener noreferrer">
+          Enviar comprobante por WhatsApp
+        </a>
+        <a href="./productos.html" class="btn btn--borde">Seguir comprando</a>
+      </div>
+    </section>
+  </main>
+
+  <script type="module" src="../js/services/checkoutService.js"></script>
+</body>
+</html>

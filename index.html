@@ -51,6 +51,7 @@
   </div>
 
   <!-- NAVEGACIÓN PRINCIPAL -->
+ <!-- NAVEGACIÓN PRINCIPAL -->
   <header class="nav">
     <a href="./index.html" class="nav__logo">
       <img src="./src/assets/LogoOptoSalud.png" alt="OptoSaluD+ Logo">
@@ -82,7 +83,6 @@
       <li><a href="./src/pages/nosotros.html">Nosotros</a></li>
       <li><a href="./src/pages/resenas.html">Reseñas</a></li>
       <li><a href="./src/pages/contacto.html">Contacto</a></li>
-      <li><a href="./src/pages/registro.html" id="btn-registro">Registrarse</a></li>
     </ul>
 
     <div class="nav__acciones">
@@ -90,6 +90,12 @@
       <button class="nav__cart-btn" id="cart-toggle" aria-label="Ver carrito de compras" style="background: #f1f5f9; border: 1px solid #cbd5e1; border-radius: 8px; padding: 6px 12px; cursor: pointer; display: flex; align-items: center; gap: 6px;">
         🛒 <span class="cart-count" id="cart-count" style="background: #0284c7; color: white; border-radius: 50%; padding: 2px 6px; font-size: 11px; font-weight: bold;">0</span>
       </button>
+
+      <!-- BOTONES ESTÁTICOS DE AUTENTICACIÓN -->
+      <div id="contenedor-auth" style="display: flex; align-items: center; gap: 8px;">
+        <a href="./src/pages/login.html" style="font-size: 13px; font-weight: 700; color: #0284c7; text-decoration: none; padding: 6px 10px;">Iniciar Sesión</a>
+        <a href="./src/pages/registro.html" style="background: #0284c7; color: white; padding: 6px 12px; border-radius: 6px; font-size: 12px; font-weight: 700; text-decoration: none;">Crear Cuenta</a>
+      </div>
 
       <a href="./admin.html" class="nav__admin">Portal Admin</a>
       <a href="./src/pages/contacto.html#cita" class="btn-cita">Reservar Cita</a>
@@ -177,7 +183,7 @@
           <a class="producto" href="./src/pages/productos.html">
             <div class="producto__foto">
               <span class="tag tag--oferta">Oferta</span>
-              <img src="./src/assets/Montura-acetato.png" alt="Montura de acetato clásica" loading="lazy">
+              <img src="./src/assets/Montura-acetato.png" alt="Montura de acetato clásica" loading="lazy" decoding="async">
             </div>
             <div class="producto__info">
               <h3>Montura Acetato Clásica</h3>
@@ -195,7 +201,7 @@
           <a class="producto" href="./src/pages/productos.html">
             <div class="producto__foto">
               <span class="tag tag--oferta">Oferta</span>
-              <img src="./src/assets/Luna_filtro azul.png" alt="Lunas con filtro de luz azul" loading="lazy">
+              <img src="./src/assets/Luna_filtro azul.png" alt="Lunas con filtro de luz azul" loading="lazy" decoding="async">
             </div>
             <div class="producto__info">
               <h3>Lunas con Filtro de Luz Azul</h3>
@@ -213,7 +219,7 @@
           <a class="producto" href="./src/pages/productos.html">
             <div class="producto__foto">
               <span class="tag tag--oferta">Oferta</span>
-              <img src="./src/assets/GAFASpolarizadas.webp" alt="Gafas de sol polarizadas" loading="lazy">
+              <img src="./src/assets/GAFASpolarizadas.webp" alt="Gafas de sol polarizadas" loading="lazy" decoding="async">
             </div>
             <div class="producto__info">
               <h3>Gafas de Sol Polarizadas</h3>
@@ -435,13 +441,16 @@
         <!-- Renderizado dinámico desde cartService.js -->
       </div>
 
+      <!-- ACORDEÓN DE PRODUCTOS SUGERIDOS (cartService.js) -->
+      <div class="cart-drawer__sugerencias" id="cart-sugerencias"></div>
+
       <div class="cart-drawer__footer">
         <div class="cart-total">
           <span>Total estimado:</span>
           <strong id="cart-total-price">S/ 0.00</strong>
         </div>
         <button class="btn btn--azul" id="btn-checkout" disabled style="width: 100%;">
-          Procesar Pedido
+          Procesar Compra
         </button>
       </div>
     </div>
