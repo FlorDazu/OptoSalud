@@ -1,0 +1,46 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Correo del administrador (igual que CORREOS_ADMIN en src/js/services/authService.js)
+    function esAdmin() {
+      return request.auth != null && request.auth.token.email == "admin@optosalud.com";
+    }
+
+    // Catálogo: lo ve cualquiera, solo el admin lo modifica
+    match /productos/{id} {
+      allow read: if true;
+      allow write: if esAdmin();
+    }
+
+    // Reseñas: cualquiera las lee y puede dejar una; el admin modera
+    match /resenas/{id} {
+      allow read: if true;
+      allow create: if true;
+      allow update, delete: if esAdmin();
+    }
+
+    // Mensajes de contacto: cualquiera envía, solo el admin los lee
+    match /mensajes/{id} {
+      allow create: if true;
+      allow read, update, delete: if esAdmin();
+    }
+
+    // Pedidos: cualquiera puede hacer un pedido, solo el admin los gestiona
+    match /pedidos/{id} {
+      allow create: if true;
+      allow read, update, delete: if esAdmin();
+    }
+
+    // Perfil del paciente: cada uno el suyo; el admin ve todos
+    match /pacientes/{uid} {
+      allow read, write: if request.auth != null && request.auth.uid == uid;
+      allow read, delete: if esAdmin();
+    }
+
+    // Carrito: cada usuario el suyo
+    match /carritos/{uid} {
+      allow read, write: if request.auth != null && request.auth.uid == uid;
+    }
+  }
+}

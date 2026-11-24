@@ -3,10 +3,26 @@ import {
   collection, getDocs, addDoc, updateDoc, deleteDoc, doc, onSnapshot, query, orderBy
 } from 'firebase/firestore';
 import { escaparHTML } from './ui-utils.js';
-import { iniciarSesion, cerrarSesion, protegerPanel } from './authService.js';
+import { iniciarSesion, cerrarSesion, protegerPanel, esAdmin, mensajeErrorAuth } from './authService.js';
 import { obtenerResenas, actualizarResena, eliminarResena } from './resenasService.js';
 
 const COL_CITAS = 'mensajes';
+
+// Explica en pantalla por qué falló una operación de Firestore
+function detalleErrorFirestore(err) {
+  const codigo = (err?.code || '').replace('firestore/', '');
+  const motivos = {
+    'permission-denied': 'Permiso denegado: las reglas de Firestore no permiten esta acción (o la sesión no es de administrador).',
+    'unauthenticated': 'No hay sesión iniciada. Vuelve a iniciar sesión.',
+    'not-found': 'No se encontró la base de datos o el documento. ¿Creaste Firestore Database en este proyecto?',
+    'failed-precondition': 'La base de datos de Firestore no está lista o falta un índice.',
+    'invalid-argument': 'Datos no válidos (por ejemplo, una imagen pegada como texto que pesa más de 1 MB). Usa una URL de imagen.',
+    'resource-exhausted': 'Se superó la cuota gratuita de Firestore por hoy.',
+    'unavailable': 'Error de red: no se pudo conectar con Firestore. Revisa tu conexión.'
+  };
+  const motivo = motivos[codigo] || err?.message || 'Error desconocido.';
+  return codigo ? `${motivo} [${codigo}]` : motivo;
+}
 
 const ESTADOS_CITA = {
   pendiente: 'Pendiente',
@@ -51,8 +67,29 @@ function iniciarLogin() {
   const form = document.getElementById('form-login');
   const errorEl = document.getElementById('login-error');
 
+  const btnIngresar = form.querySelector('button[type="submit"]');
+  const cargando = document.getElementById('cargando-admin');
+
+  // Si Firebase no responde en 10 s, avisar en vez de dejar la pantalla en blanco
+  const avisoLento = setTimeout(() => {
+    if (cargando && !cargando.hidden) {
+      cargando.textContent = 'No se pudo conectar con Firebase. Revisa tu conexión y recarga la página (Ctrl + F5).';
+    }
+  }, 10000);
+  const listo = () => { clearTimeout(avisoLento); if (cargando) cargando.hidden = true; };
+
   protegerPanel(
-    () => {
+    async (usuario) => {
+      listo();
+      if (!esAdmin(usuario)) {
+        // Sesión válida pero sin permisos (por ejemplo, un paciente)
+        await cerrarSesion();
+        pantallaLogin.hidden = false;
+        panel.hidden = true;
+        errorEl.textContent = `La cuenta ${usuario.email || ''} no tiene permisos de administrador.`;
+        return;
+      }
+      errorEl.textContent = '';
       pantallaLogin.hidden = true;
       panel.hidden = false;
       cargarUsuarios();
@@ -62,6 +99,7 @@ function iniciarLogin() {
       cargarResenas();
     },
     () => {
+      listo();
       pantallaLogin.hidden = false;
       panel.hidden = true;
     }
@@ -70,6 +108,8 @@ function iniciarLogin() {
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
     errorEl.textContent = '';
+    btnIngresar.disabled = true;
+    btnIngresar.textContent = 'Ingresando...';
     try {
       await iniciarSesion(
         document.getElementById('login-correo').value.trim(),
@@ -78,7 +118,10 @@ function iniciarLogin() {
       form.reset();
     } catch (err) {
       console.error('Error de login:', err);
-      errorEl.textContent = 'Correo o contraseña incorrectos.';
+      errorEl.textContent = mensajeErrorAuth(err);
+    } finally {
+      btnIngresar.disabled = false;
+      btnIngresar.textContent = 'Ingresar';
     }
   });
 
@@ -190,7 +233,7 @@ function iniciarUsuarios() {
       alert('✅ Paciente eliminado del registro');
     } catch (err) {
       console.error('Error eliminando paciente:', err);
-      alert('❌ No se pudo eliminar el paciente.');
+      alert('❌ No se pudo eliminar el paciente.\n\n' + detalleErrorFirestore(err));
     }
   });
 }
@@ -303,7 +346,7 @@ function iniciarCitas() {
       pintarCitas();
     } catch (err) {
       console.error('Error cambiando estado:', err);
-      alert('❌ No se pudo cambiar el estado.');
+      alert('❌ No se pudo cambiar el estado.\n\n' + detalleErrorFirestore(err));
     }
   });
 
@@ -317,7 +360,7 @@ function iniciarCitas() {
       pintarCitas();
     } catch (err) {
       console.error('Error eliminando cita:', err);
-      alert('❌ No se pudo eliminar la cita.');
+      alert('❌ No se pudo eliminar la cita.\n\n' + detalleErrorFirestore(err));
     }
   });
 }
@@ -447,7 +490,7 @@ function iniciarProductos() {
       await cargarProductos();
     } catch (err) {
       console.error('Error al guardar el producto:', err);
-      alert('❌ Error al intentar guardar el producto.');
+      alert('❌ Error al intentar guardar el producto.\n\n' + detalleErrorFirestore(err));
     }
   });
 
@@ -485,7 +528,7 @@ function iniciarProductos() {
       await cargarProductos();
     } catch (err) {
       console.error('Error al eliminar producto:', err);
-      alert('❌ Ocurrió un error al intentar eliminar el producto.');
+      alert('❌ Ocurrió un error al intentar eliminar el producto.\n\n' + detalleErrorFirestore(err));
     }
   });
 }
@@ -643,7 +686,7 @@ function iniciarPedidos() {
       });
     } catch (err) {
       console.error('Error actualizando el estado del pedido:', err);
-      alert('❌ No se pudo actualizar el estado del pedido.');
+      alert('❌ No se pudo actualizar el estado del pedido.\n\n' + detalleErrorFirestore(err));
     }
   });
 
@@ -656,7 +699,7 @@ function iniciarPedidos() {
       await deleteDoc(doc(db, 'pedidos', btn.dataset.id));
     } catch (err) {
       console.error('Error eliminando el pedido:', err);
-      alert('❌ No se pudo eliminar el pedido.');
+      alert('❌ No se pudo eliminar el pedido.\n\n' + detalleErrorFirestore(err));
     }
   });
 }
@@ -726,7 +769,7 @@ function iniciarResenas() {
       cargarResenas();
     } catch (err) {
       console.error('Error en acción de reseña:', err);
-      alert('❌ No se pudo completar la acción. Revisa tu sesión y las reglas de Firestore.');
+      alert('❌ No se pudo completar la acción. Revisa tu sesión y las reglas de Firestore.\n\n' + detalleErrorFirestore(err));
     }
   });
 }

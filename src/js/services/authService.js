@@ -9,6 +9,40 @@ import { doc, getDoc, setDoc } from "firebase/firestore";
 import { loadUserCart, clearCartLocal } from "./cartService.js";
 import { escaparHTML } from "./ui-utils.js";
 
+/* --- 0. ADMINISTRADORES Y MENSAJES DE ERROR --- */
+// Correos con acceso al panel de administración (deben existir en Firebase Authentication)
+export const CORREOS_ADMIN = ["admin@optosalud.com"];
+
+export function esAdmin(usuario) {
+  return !!usuario?.email && CORREOS_ADMIN.includes(usuario.email.toLowerCase());
+}
+
+const MENSAJES_AUTH = {
+  "auth/invalid-credential": "Correo o contraseña incorrectos (o el usuario no existe en este proyecto de Firebase).",
+  "auth/invalid-login-credentials": "Correo o contraseña incorrectos (o el usuario no existe en este proyecto de Firebase).",
+  "auth/user-not-found": "No existe ningún usuario con ese correo en este proyecto de Firebase.",
+  "auth/wrong-password": "La contraseña es incorrecta.",
+  "auth/invalid-email": "El correo no tiene un formato válido.",
+  "auth/user-disabled": "Este usuario está deshabilitado en Firebase Authentication.",
+  "auth/too-many-requests": "Demasiados intentos fallidos. Espera unos minutos e inténtalo de nuevo.",
+  "auth/network-request-failed": "Error de red: no se pudo conectar con Firebase. Revisa tu conexión a internet.",
+  "auth/operation-not-allowed": "El inicio de sesión con correo y contraseña no está activado en Firebase (Authentication → Método de acceso).",
+  "auth/configuration-not-found": "Firebase Authentication no está activado en este proyecto (Authentication → Comenzar).",
+  "auth/invalid-api-key": "La apiKey de firebaseConfig no es válida (src/js/firebase/config.js).",
+  "auth/api-key-not-valid.-please-pass-a-valid-api-key.": "La apiKey de firebaseConfig no es válida (src/js/firebase/config.js).",
+  "auth/unauthorized-domain": "Este dominio no está autorizado en Firebase (Authentication → Configuración → Dominios autorizados).",
+  "auth/email-already-in-use": "Ya existe una cuenta con ese correo.",
+  "auth/weak-password": "La contraseña debe tener al menos 6 caracteres.",
+  "permission-denied": "Permiso denegado por las reglas de Firestore.",
+  "unavailable": "Error de red: Firestore no está disponible. Revisa tu conexión."
+};
+
+export function mensajeErrorAuth(err) {
+  const codigo = err?.code || "";
+  const mensaje = MENSAJES_AUTH[codigo] || "No se pudo iniciar sesión.";
+  return codigo ? `${mensaje} [${codigo}]` : `${mensaje} ${err?.message || ""}`.trim();
+}
+
 /* --- 1. INICIAR SESIÓN --- */
 export function iniciarSesion(correo, clave) {
   return signInWithEmailAndPassword(auth, correo, clave);

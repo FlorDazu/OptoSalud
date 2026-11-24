@@ -5,13 +5,12 @@ import { getAuth } from "firebase/auth";
 
 // Configuración de tu aplicación web en Firebase
 const firebaseConfig = {
-  apiKey: "AIzaSyApsw3oLGWAPFfrFOelg5Hu7v_dccV50EE",
-  authDomain: "optosalud-d96b3.firebaseapp.com",
-  projectId: "optosalud-d96b3",
-  storageBucket: "optosalud-d96b3.firebasestorage.app",
-  messagingSenderId: "162082416641",
-  appId: "1:162082416641:web:73fa67cd6690b887b1f800",
-  measurementId: "G-NQZG58LRE5"
+  apiKey: "AIzaSyB3J3vhVvaNsNPYXJ_pB5jl147lHDRhN18",
+  authDomain: "optosalud-20faf.firebaseapp.com",
+  projectId: "optosalud-20faf",
+  storageBucket: "optosalud-20faf.firebasestorage.app",
+  messagingSenderId: "784977168021",
+  appId: "1:784977168021:web:a5def6ab9319436a2e3d9c"
 };
 
 // Inicializar Firebase
