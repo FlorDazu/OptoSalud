@@ -40,7 +40,7 @@
   </main>
 
   <script type="module">
-    import { iniciarSesion } from '../js/services/authService.js';
+    import { iniciarSesion, mensajeErrorAuth, esAdmin } from '../js/services/authService.js';
 
     const form = document.getElementById('form-login-paciente');
     const errorEl = document.getElementById('error-login');
@@ -63,11 +63,12 @@
       btnSubmit.textContent = 'Ingresando...';
 
       try {
-        await iniciarSesion(correo, clave);
-        window.location.href = '../../index.html';
+        const { user } = await iniciarSesion(correo, clave);
+        // El administrador va directo a su panel; los pacientes, al inicio
+        window.location.href = esAdmin(user) ? '/admin.html' : '/index.html';
       } catch (err) {
         console.error('Error al iniciar sesión:', err);
-        errorEl.textContent = 'Correo o contraseña incorrectos. Inténtalo nuevamente.';
+        errorEl.textContent = mensajeErrorAuth(err);
         errorEl.style.display = 'block';
         btnSubmit.disabled = false;
         btnSubmit.textContent = 'Iniciar Sesión';
